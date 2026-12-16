@@ -3,7 +3,12 @@
   "appName": "Tabak",
   "webDir": "www",
   "plugins": {
-    "CapacitorHttp": { "enabled": true },
-    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" }
+    "CapacitorHttp": {
+      "enabled": false
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    }
   }
 }

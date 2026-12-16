@@ -1,0 +1,38 @@
+name: Fotoğraf tanıma testi
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: |
+          mkdir -p www/lib
+          cp node_modules/@huggingface/transformers/dist/transformers.web.min.js www/lib/
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Örnek fotoğrafları indir
+        run: |
+          mkdir -p img
+          curl -sfL -o img/ekmek.png https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/bread.png || true
+          curl -sfL -A "Mozilla/5.0 TabakTest" -o img/pizza.jpg "https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg" || true
+          curl -sfL -A "Mozilla/5.0 TabakTest" -o img/hamburger.jpg "https://upload.wikimedia.org/wikipedia/commons/4/4d/Cheeseburger.jpg" || true
+          ls -la img
+      - name: Testi çalıştır
+        run: node test/foto.mjs img/*
+      - name: Sonuç görüntülerini yayınla
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete foto-test -y --cleanup-tag 2>/dev/null || true
+          gh release create foto-test test/sonuc-*.png --title "Fotoğraf testi" --notes "Otomatik test görüntüleri" --prerelease --target "${{ github.sha }}" || true
+    permissions:
+      contents: write

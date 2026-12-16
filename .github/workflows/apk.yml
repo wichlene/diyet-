@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p www/lib
           cp node_modules/html5-qrcode/html5-qrcode.min.js www/lib/
+          cp node_modules/@huggingface/transformers/dist/transformers.web.min.js www/lib/
           npx cap sync android
 
       - name: APK derle
