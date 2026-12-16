@@ -323,7 +323,7 @@ function go(v){for(const s of ["today","hist","prof"])$("#v-"+s).hidden=s!==v;
 // --- ekleme ekranı ---
 let tab="search",meal="kahvalti",cat="Tümü",query="",picked=null,scanner=null,photo=null;
 const defMeal=()=>{const h=new Date().getHours();return h<11?"kahvalti":h<16?"ogle":h<21?"aksam":"ara"};
-function openAdd(m,t){meal=m||defMeal();picked=null;tab=t||"search";$("#sheet").hidden=false;document.body.style.overflow="hidden";renderPane()}
+function openAdd(m,t){meal=m||defMeal();picked=null;if(photo){URL.revokeObjectURL(photo.url);URL.revokeObjectURL(photo.small);photo=null}tab=t||"search";$("#sheet").hidden=false;document.body.style.overflow="hidden";renderPane()}
 function closeAdd(){stopScan();$("#sheet").hidden=true;document.body.style.overflow="";renderToday()}
 function allFoods(){return S.custom.map(f=>Object.assign({c:"Benim yemeklerim"},f)).concat(FOODS)}
 const dot=f=>`<span class="dot" style="background:${CATCOL[f.c]||"#eee"};color:#24161a">${esc((f.n||"?").charAt(0).toLocaleUpperCase("tr"))}</span>`;
