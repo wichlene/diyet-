@@ -11,9 +11,9 @@ await pg.addInitScript(()=>{window.Capacitor={isNativePlatform:()=>true,nativePr
 await pg.goto('http://localhost:8080/');
 for(const img of process.argv.slice(2)){
   const t0=Date.now();
-  await pg.click('#qPhoto');
+  await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.click('#qPlate');
   await pg.setInputFiles('#fGal',img);
-  try{await pg.waitForSelector('#pAdd, [data-cand], #pRetry',{timeout:300000})}catch(e){console.log('ZAMAN AŞIMI')}
+  try{await pg.waitForSelector('#pAdd, [data-cand], #pRetry, #pAd',{timeout:300000})}catch(e){console.log('ZAMAN AŞIMI')}
   const names=await pg.$$eval('[data-nm]',els=>els.map(e=>e.value));
   console.log(`== ${img} (${((Date.now()-t0)/1000).toFixed(1)} sn):`, names.length?'AI: '+names.join(', '):'', (await pg.textContent('#pane')).replace(/\s+/g,' ').slice(0,300));
   await pg.screenshot({path:`test/sonuc-${img.split('/').pop()}.png`});
