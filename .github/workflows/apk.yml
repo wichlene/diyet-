@@ -38,7 +38,7 @@ jobs:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_REWARD_ID: ${{ secrets.ADMOB_REWARD_ID }}
         run: |
-          node -e 'require("fs").writeFileSync("www/config.js","window.DIYETISTE_CONFIG="+JSON.stringify({geminiKey:process.env.GEMINI_API_KEY||"",bannerId:process.env.ADMOB_BANNER_ID||"",rewardId:process.env.ADMOB_REWARD_ID||""})+";")'
+          node -e 'require("fs").writeFileSync("www/config.js","window.DIYETISTE_CONFIG="+JSON.stringify({geminiKey:process.env.GEMINI_API_KEY||"",bannerId:process.env.ADMOB_BANNER_ID||"",rewardId:process.env.ADMOB_REWARD_ID||"",version:+process.env.GITHUB_RUN_NUMBER,unlimited:true})+";")'
           mkdir -p www/lib
           cp node_modules/@huggingface/transformers/dist/transformers.min.js www/lib/
           npx cap sync android

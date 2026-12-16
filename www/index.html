@@ -108,7 +108,17 @@ main{padding:18px 16px calc(64px + var(--adh) + var(--sb) + 28px)}
 .note{color:var(--mute);font-size:13px;margin:16px 2px}
 h1.vt{font-size:30px;line-height:1.05;margin:4px 0 14px}
 </style>
+<style>
+.upd{display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 12px 12px 16px;margin-bottom:12px}
+.upd div{flex:1;font-size:14px}
+.upd b{display:block;font-size:16px}
+.upd button{height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:700;background:var(--sun);color:#2b1d00}
+.upd .later{background:none;color:inherit;opacity:.7;padding:0 8px;font-weight:500}
+.ver{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ver button{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:600}
+</style>
 <main class="wrap">
+ <div class="upd" id="upd" hidden></div>
  <section class="view" id="v-today"><div id="meals"></div><p class="note">Kalori ve besin değerleri yapay zekâ tahminidir; porsiyona ve tarife göre değişir.</p></section>
 
  <style>
@@ -190,6 +200,7 @@ h1.vt{font-size:30px;line-height:1.05;margin:4px 0 14px}
     <label>Kalori hedefini elle belirle (isteğe bağlı)<input id="pM" type="number" inputmode="numeric" min="1000" max="6000" placeholder="Boş bırakırsan plan hesaplar"></label>
    </div>
    <button class="btn" type="submit">Planımı kaydet</button>
+   <div class="card ver" style="margin:0"><div><b>Diyetİste</b><div class="msg" id="verTxt">Sürüm</div></div><button type="button" id="chkUpd">Güncellemeyi kontrol et</button></div>
    <div class="saved" id="saved"></div>
    <p class="note" style="margin:0">Hesaplamalar Mifflin-St Jeor ve ABD Donanması formülleriyle yapılan genel tahminlerdir. Sağlık durumun, hamilelik, emzirme ya da 18 yaş altı söz konusuysa planını bir doktor veya diyetisyenle yap.</p>
   </form>
@@ -338,8 +349,9 @@ const remaining=()=>goal()-total(dkey(day));
 
 // --- kota ---
 function q(){const t=todayK();if(S.quota.d!==t)S.quota={d:t,used:0,bonus:0};return S.quota}
-const freeLeft=()=>{const x=q();return Math.max(0,FREE_PER_DAY+x.bonus-x.used)};
-function renderQuota(){const n=freeLeft();$("#quota").innerHTML=n?`${ico('<path d="M5 12l4 4 10-10"/>')}`.replace("<svg",'<svg width="16" height="16"')+` Bugün ${n} ücretsiz analiz hakkın var`:`Ücretsiz hakkın kullanıldı · sonraki analizler kısa bir reklamla`}
+const UNLIMITED=!!CFG.unlimited;
+const freeLeft=()=>{if(UNLIMITED)return Infinity;const x=q();return Math.max(0,FREE_PER_DAY+x.bonus-x.used)};
+function renderQuota(){const n=freeLeft();if(n===Infinity){$("#quota").textContent="Sınırsız analiz (test sürümü)";return}$("#quota").innerHTML=n?`${ico('<path d="M5 12l4 4 10-10"/>')}`.replace("<svg",'<svg width="16" height="16"')+` Bugün ${n} ücretsiz analiz hakkın var`:`Ücretsiz hakkın kullanıldı · sonraki analizler kısa bir reklamla`}
 
 // --- ekranlar ---
 function renderToday(){
@@ -439,7 +451,7 @@ function render(){
  const p=$("#pane"),fl=freeLeft(),menu=mode==="menu";
  if(!photo){
   p.innerHTML=`<div class="drop"><svg class="hero" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">${menu?'<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>':'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'}</svg><h3>${menu?"Restoran menüsünü tara":"Tabağının fotoğrafını çek"}</h3><p class="msg" style="margin:0">${menu?"Yapay zekâ menüdeki yemeklerin kalorisini tahmin eder ve kalan kalorine uyanları öne çıkarır.":"Yapay zekâ tabaktaki yemekleri tanır, porsiyonu ve kaloriyi hesaplar. Sen sadece kontrol edip eklersin."}</p>
-  <span class="qchip${fl?" free":""}">${fl?"Bugün "+fl+" ücretsiz analiz":"Bu analiz kısa bir reklamla açılır"}</span>
+  <span class="qchip${fl?" free":""}">${fl===Infinity?"Sınırsız analiz":fl?"Bugün "+fl+" ücretsiz analiz":"Bu analiz kısa bir reklamla açılır"}</span>
   <button class="btn" id="pCam">${ico('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}Fotoğraf çek</button><button class="btn ghost" id="pGal">${ico('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 16l5-5 4 4 2-2 5 5"/>')}Galeriden yükle</button></div>
   <ul class="tips">${(menu?["Menü sayfasını düz ve tamamı görünecek şekilde çek.","Yazılar net okunmalı, parlama olmasın.","Birden fazla sayfa için her sayfayı ayrı tara."]:["Tabağı yukarıdan, tamamı görünecek şekilde çek.","Işık iyi olsun, yemek net görünsün.","Çatal ya da kaşık porsiyon boyutunu tahmin etmeye yardımcı olur."]).map((t,i)=>`<li><b>${i+1}</b>${t}</li>`).join("")}</ul>`;
   return;
@@ -639,7 +651,29 @@ async function ads(){
  }catch(e){console.log("AdMob",e)}
 }
 
-go("today");ads();
+// --- güncelleme kontrolü ---
+const VERSION=+CFG.version||0, REPO="wichlene/diyet-";
+function showVer(t){const el=$("#verTxt");if(el)el.textContent=t||("Sürüm 1.0."+(VERSION||"önizleme"))}
+async function checkUpdate(manual){
+ if(manual)showVer("Kontrol ediliyor...");
+ try{
+  if(!manual&&S.updChk&&Date.now()-S.updChk<6*3600e3&&S.updInfo&&S.updInfo.n<=VERSION)return;
+  const r=await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`,{headers:{Accept:"application/vnd.github+json"}});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const list=await r.json();let best=null;
+  for(const rel of list){const m=/^deneme-(\d+)$/.exec(rel.tag_name||"");const a=(rel.assets||[]).find(x=>/\.apk$/.test(x.name));if(m&&a&&(!best||+m[1]>best.n))best={n:+m[1],url:a.browser_download_url}}
+  S.updChk=Date.now();S.updInfo=best;save();
+  if(best&&best.n>VERSION)showUpd(best);else if(manual)showVer("En güncel sürümü kullanıyorsun (1.0."+VERSION+")");
+ }catch(e){if(manual)showVer("Güncelleme sunucusuna ulaşılamadı. Biraz sonra tekrar dene.")}
+}
+function showUpd(b){const el=$("#upd");el.innerHTML=`<div><b>Yeni güncelleme var</b>Sürüm 1.0.${b.n} hazır</div><button id="updGo">Güncelle</button><button class="later" id="updLater">Sonra</button>`;el.hidden=false;el.dataset.url=b.url;showVer("Yeni sürüm var: 1.0."+b.n)}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="updGo"){location.href=$("#upd").dataset.url}
+ else if(t.id==="updLater"){$("#upd").hidden=true}
+ else if(t.id==="chkUpd"){checkUpdate(true)}});
+
+go("today");ads();showVer();
+if(isNative&&VERSION){if(S.updInfo&&S.updInfo.n>VERSION)showUpd(S.updInfo);checkUpdate(false)}
 }
 </script>
 </body>
