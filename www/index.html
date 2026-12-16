@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabak - kalori takibi</title>
+<meta name="claude:search" content="Tabak, Türk yemeklerini de içeren ücretsiz bir kalori takip uygulamasının prototipi. Kullanıcı yemek arar, porsiyon seçer, öğünlere ekler ve günlük kalori hedefine ne kadar kaldığını halka grafikte görür. Domates kırmızısı başlık, alt menü ve reklam alanı olan bir mobil uygulama görünümünde.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f4,#17110f);--card:light-dark(#ffffff,#241a17);--ink:light-dark(#24161a,#f7ece6);--mute:light-dark(#7a6a66,#b3a39e);--line:light-dark(#f0e2dc,#3a2c28);--red:#e4472d;--redd:light-dark(#c9381f,#ff7a5e);--sun:#ffb703;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:calc(14px + var(--st)) 16px 22px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:700;font-size:26px;letter-spacing:-.5px}
+.dnav{display:flex;align-items:center;gap:4px}
+.dnav button{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+.dnav span{min-width:96px;text-align:center;font-weight:500}
+.sum{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;margin-top:16px}
+.ring{position:relative;width:150px;height:150px}
+.ring svg{width:150px;height:150px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:32px;line-height:1.05}
+.ring b small{font-size:13px;font-weight:400;opacity:.9}
+.stats div{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.25);padding:7px 0}
+.stats div:last-child{border:0}
+.stats strong{font-size:20px}
+.warn{margin-top:12px;background:rgba(0,0,0,.18);border-radius:12px;padding:10px 12px;font-size:14px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="brand">Tabak</div>
+   <div class="dnav"><button id="prev" aria-label="Önceki gün">‹</button><span id="dlabel">Bugün</span><button id="next" aria-label="Sonraki gün">›</button></div>
+  </div>
+  <div class="sum">
+   <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="14"/><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="#ffb703" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/></svg><b><span id="eaten">0</span><small>kcal yendi</small></b></div>
+   <div class="stats">
+    <div><span>Hedef</span><strong id="goal">2000</strong></div>
+    <div><span id="remL">Kalan</span><strong id="rem">2000</strong></div>
+    <div><span>Kayıt</span><strong id="cnt">0</strong></div>
+   </div>
+  </div>
+  <div class="warn" id="setup" hidden>Kişisel hedefini hesaplamak için <u>Profil</u> sekmesinden bilgilerini gir. Şimdilik 2000 kcal kullanılıyor.</div>
+ </div>
+</header>
+
+<style>
+main{padding:16px 16px calc(150px + var(--sb))}
+.view[hidden]{display:none}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px}
+.mh h2{margin:0;font-size:18px}
+.mh span{color:var(--mute);font-size:14px}
+.mh button{border:0;background:light-dark(#fde7e1,#3a221c);color:var(--redd);border-radius:999px;padding:0 16px;height:40px;font-weight:600}
+.item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.item div{flex:1}
+.item small{display:block;color:var(--mute);font-size:13px}
+.item strong{white-space:nowrap}
+.del{width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:22px;border-radius:50%}
+.empty{padding:0 14px 12px;color:var(--mute);font-size:14px;margin:0}
+.note{color:var(--mute);font-size:13px;margin:16px 2px}
+h1.vt{font-size:32px;line-height:1.05;margin:4px 0 14px}
+</style>
+<main class="wrap">
+ <section class="view" id="v-today"><div id="meals"></div><p class="note">Kalori değerleri yaklaşıktır, porsiyona ve tarife göre değişir.</p></section>
+
+ <style>
+ .hrow{display:grid;grid-template-columns:62px minmax(0,1fr) 64px;gap:10px;align-items:center;margin:10px 0}
+ .bar{height:26px;background:var(--line);border-radius:8px;position:relative;overflow:hidden}
+ .bar i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:8px}
+ .bar i.over{background:var(--sun)}
+ .bar u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+ .hrow b{text-align:end}
+ .big{display:flex;gap:12px;margin-bottom:8px}
+ .big div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+ .big strong{display:block;font-size:28px}
+ .big span{color:var(--mute);font-size:14px}
+ </style>
+ <section class="view" id="v-hist" hidden>
+  <h1 class="vt">Son 7 gün</h1>
+  <div class="big"><div><strong id="avg">0</strong><span>günlük ortalama kcal</span></div><div><strong id="days">0</strong><span>kayıt girilen gün</span></div></div>
+  <div id="hist"></div>
+  <p class="note">Çizgi günlük hedefini gösterir. Sarı çubuk hedefin aşıldığı günleri belirtir.</p>
+ </section>
+
+ <style>
+ form.pf{display:grid;gap:12px}
+ .pf label{display:grid;gap:4px;font-weight:500;font-size:15px}
+ .pf input,.pf select{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+ .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .seg button{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+ .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ .res{background:var(--red);color:#fff;border-radius:18px;padding:16px;margin-top:6px}
+ .res strong{font-size:40px;display:block;line-height:1.1}
+ .btn{height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:600;font-size:17px;width:100%}
+ .btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+ </style>
+ <section class="view" id="v-prof" hidden>
+  <h1 class="vt">Profil ve hedef</h1>
+  <form class="pf" id="pf">
+   <label>Cinsiyet<div class="seg" id="sex"><button type="button" data-v="k">Kadın</button><button type="button" data-v="e">Erkek</button></div></label>
+   <div class="two"><label>Yaş<input id="age" type="number" inputmode="numeric" min="14" max="100"></label><label>Boy (cm)<input id="hgt" type="number" inputmode="numeric" min="120" max="230"></label></div>
+   <label>Kilo (kg)<input id="wgt" type="number" inputmode="decimal" min="30" max="300" step="0.1"></label>
+   <label>Hareket düzeyi<select id="act"><option value="1.2">Çok az hareket (masa başı)</option><option value="1.375">Hafif (haftada 1-3 gün spor)</option><option value="1.55">Orta (haftada 3-5 gün spor)</option><option value="1.725">Yüksek (neredeyse her gün spor)</option></select></label>
+   <label>Amacın<div class="seg" id="aim"><button type="button" data-v="-500">Kilo vermek</button><button type="button" data-v="0">Korumak</button><button type="button" data-v="300">Kilo almak</button></div></label>
+   <div class="res"><span>Önerilen günlük hedef</span><strong id="calc">-</strong><span id="calcNote" style="font-size:14px">Bilgilerini girince hesaplanır.</span></div>
+   <label>Hedefi elle değiştir (isteğe bağlı)<input id="manual" type="number" inputmode="numeric" min="1000" max="6000" placeholder="Boş bırakırsan önerilen kullanılır"></label>
+   <button class="btn" type="submit">Kaydet</button>
+   <p class="note" style="margin:0">Hesaplama Mifflin-St Jeor formülüyle yapılır ve genel bir tahmindir. Sağlık durumun, hamilelik ya da özel bir diyet söz konusuysa bir doktora veya diyetisyene danış.</p>
+  </form>
+ </section>
+</main>
+
+<style>
+nav.bn{position:fixed;left:0;right:0;bottom:calc(50px + var(--sb));background:var(--card);border-top:1px solid var(--line);z-index:5}
+nav.bn .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;height:64px}
+nav.bn button{height:56px;border:0;background:none;color:var(--mute);font-weight:500;font-size:14px}
+nav.bn button[aria-current=page]{color:var(--redd);font-weight:700}
+nav.bn .add{justify-self:center;width:56px;height:56px;border-radius:50%;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(228,71,45,.4)}
+#ad{position:fixed;left:0;right:0;bottom:0;height:calc(50px + var(--sb));padding-bottom:var(--sb);background:light-dark(#efe6e2,#0e0a09);display:grid;place-items:center;color:var(--mute);font-size:13px;z-index:5}
+#ad.native{background:#000;color:transparent}
+</style>
+<nav class="bn"><div class="wrap">
+ <button data-go="today" aria-current="page">Bugün</button>
+ <button class="add" id="openAdd" aria-label="Yemek ekle">+</button>
+ <button data-go="hist">Geçmiş</button>
+ <button data-go="prof">Profil</button>
+</div></nav>
+<div id="ad">Reklam alanı (örnek)</div>
+
+<style>
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding-top:var(--st)}
+.sheet[hidden]{display:none}
+.sh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.sh h2{flex:1;margin:0;font-size:20px}
+.x{width:44px;height:44px;border:0;border-radius:50%;background:var(--line);font-size:22px}
+.tabs{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto}
+.tabs button{flex:none;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.tabs .soon{opacity:.6}
+.pane{flex:1;overflow-y:auto;padding:12px 12px calc(24px + var(--sb))}
+.q{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0}
+.cats button{flex:none;height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--line);font-size:14px}
+.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fl button{display:flex;width:100%;text-align:start;gap:10px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 4px;min-height:56px}
+.fl button div{flex:1}
+.fl small{display:block;color:var(--mute);font-size:13px}
+.fl strong{white-space:nowrap;color:var(--redd)}
+.pp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
+.pp h3{margin:0;font-size:22px;line-height:1.15}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;align-items:center}
+.step button{height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-size:24px}
+.step input{height:52px;text-align:center;font-size:22px;font-weight:600;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.tot{display:flex;justify-content:space-between;align-items:baseline}
+.tot strong{font-size:34px;color:var(--redd)}
+.scan{width:100%;aspect-ratio:1;max-height:360px;background:#000;border-radius:18px;overflow:hidden}
+.msg{color:var(--mute);font-size:14px}
+</style>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shT">
+ <div class="sh"><h2 id="shT">Yemek ekle</h2><button class="x" id="closeAdd" aria-label="Kapat">×</button></div>
+ <div class="tabs" id="tabs">
+  <button data-t="search" aria-pressed="true">Ara</button>
+  <button data-t="barcode" aria-pressed="false">Barkod</button>
+  <button data-t="custom" aria-pressed="false">Kendi yemeğim</button>
+  <button data-t="photo" aria-pressed="false" class="soon">Fotoğraf (yakında)</button>
+ </div>
+ <div class="pane" id="pane"></div>
+</div>
+
+<script>
+{
+// [ad, kcal/100g, porsiyon adı, porsiyon gramı, kategori] - yaklaşık değerler
+const FOODS=[
+["Beyaz peynir",260,"1 dilim",30,"Kahvaltı"],["Kaşar peyniri",370,"1 dilim",20,"Kahvaltı"],["Lor peyniri",95,"2 yemek kaşığı",40,"Kahvaltı"],["Labne",200,"1 yemek kaşığı",20,"Kahvaltı"],
+["Haşlanmış yumurta",155,"1 adet",50,"Kahvaltı"],["Sahanda yumurta",196,"1 adet",50,"Kahvaltı"],["Menemen",110,"1 porsiyon",200,"Kahvaltı"],["Sucuklu yumurta",280,"1 porsiyon",150,"Kahvaltı"],
+["Siyah zeytin",290,"5 adet",20,"Kahvaltı"],["Yeşil zeytin",145,"5 adet",20,"Kahvaltı"],["Bal",304,"1 yemek kaşığı",20,"Kahvaltı"],["Reçel",250,"1 yemek kaşığı",20,"Kahvaltı"],
+["Tereyağı",717,"1 tatlı kaşığı",10,"Kahvaltı"],["Kaymak",350,"1 yemek kaşığı",20,"Kahvaltı"],["Tahin",595,"1 yemek kaşığı",15,"Kahvaltı"],["Pekmez",290,"1 yemek kaşığı",20,"Kahvaltı"],
+["Kakaolu fındık kreması",540,"1 yemek kaşığı",20,"Kahvaltı"],["Yulaf ezmesi",380,"3 yemek kaşığı",40,"Kahvaltı"],["Domates",18,"1 adet",120,"Kahvaltı"],["Salatalık",15,"1 adet",150,"Kahvaltı"],
+["Simit",290,"1 adet",110,"Hamur işi"],["Poğaça",360,"1 adet",70,"Hamur işi"],["Açma",380,"1 adet",80,"Hamur işi"],["Su böreği",260,"1 dilim",120,"Hamur işi"],
+["Peynirli gözleme",230,"1 adet",200,"Hamur işi"],["Beyaz ekmek",265,"1 dilim",25,"Hamur işi"],["Tam buğday ekmeği",250,"1 dilim",25,"Hamur işi"],["Lavaş",275,"1 adet",60,"Hamur işi"],
+["Kaşarlı tost",290,"1 adet",120,"Hamur işi"],["Lahmacun",235,"1 adet",120,"Hamur işi"],["Kıymalı pide",250,"1 adet",300,"Hamur işi"],["Pizza",270,"1 dilim",110,"Hamur işi"],
+["Mercimek çorbası",65,"1 kase",250,"Çorba"],["Ezogelin çorbası",65,"1 kase",250,"Çorba"],["Tavuk suyu çorba",45,"1 kase",250,"Çorba"],["Yayla çorbası",55,"1 kase",250,"Çorba"],
+["Domates çorbası",50,"1 kase",250,"Çorba"],["Tarhana çorbası",60,"1 kase",250,"Çorba"],["İşkembe çorbası",75,"1 kase",250,"Çorba"],
+["Karnıyarık",130,"1 porsiyon",250,"Ana yemek"],["İmam bayıldı",120,"1 porsiyon",250,"Ana yemek"],["Kuru fasulye",120,"1 porsiyon",250,"Ana yemek"],["Nohut yemeği",130,"1 porsiyon",250,"Ana yemek"],
+["Pirinç pilavı",165,"1 porsiyon",150,"Ana yemek"],["Bulgur pilavı",150,"1 porsiyon",150,"Ana yemek"],["Makarna (sade)",158,"1 porsiyon",200,"Ana yemek"],["Mantı (yoğurtlu)",175,"1 porsiyon",250,"Ana yemek"],
+["Tavuk döner dürüm",220,"1 adet",280,"Ana yemek"],["Et döner (pilavsız)",260,"1 porsiyon",150,"Ana yemek"],["İskender",200,"1 porsiyon",400,"Ana yemek"],["Adana kebap",280,"1 porsiyon",150,"Ana yemek"],
+["Izgara köfte",250,"1 porsiyon",150,"Ana yemek"],["Izgara tavuk göğsü",165,"1 porsiyon",150,"Ana yemek"],["Tavuk şiş",170,"1 porsiyon",150,"Ana yemek"],["Tavuk sote",140,"1 porsiyon",250,"Ana yemek"],
+["Etli türlü",95,"1 porsiyon",250,"Ana yemek"],["Zeytinyağlı taze fasulye",75,"1 porsiyon",200,"Ana yemek"],["Ispanak yemeği",70,"1 porsiyon",200,"Ana yemek"],["Yaprak sarma",170,"6 adet",120,"Ana yemek"],
+["Etli biber dolması",120,"1 adet",120,"Ana yemek"],["Musakka",130,"1 porsiyon",250,"Ana yemek"],["Hünkar beğendi",160,"1 porsiyon",300,"Ana yemek"],["Izgara levrek",125,"1 porsiyon",200,"Ana yemek"],
+["Hamsi tava",250,"1 porsiyon",150,"Ana yemek"],["Izgara somon",200,"1 porsiyon",150,"Ana yemek"],["Haşlanmış patates",87,"1 orta",150,"Ana yemek"],["Fırın tavuk but",210,"1 adet",150,"Ana yemek"],
+["Çiğ köfte",160,"1 porsiyon",100,"Sokak lezzeti"],["Çiğ köfte dürüm",200,"1 adet",220,"Sokak lezzeti"],["Kumpir",170,"1 adet",500,"Sokak lezzeti"],["Hamburger",250,"1 adet",220,"Sokak lezzeti"],
+["Patates kızartması",312,"1 porsiyon",120,"Sokak lezzeti"],["Kokoreç",260,"yarım ekmek",250,"Sokak lezzeti"],["Midye dolma",180,"1 adet",25,"Sokak lezzeti"],
+["Kısır",165,"1 porsiyon",150,"Meze ve salata"],["Mercimek köftesi",150,"1 adet",30,"Meze ve salata"],["Cacık",40,"1 kase",200,"Meze ve salata"],["Çoban salata",50,"1 porsiyon",200,"Meze ve salata"],["Mevsim salata",40,"1 porsiyon",200,"Meze ve salata"],
+["Yoğurt (tam yağlı)",61,"1 kase",200,"Süt ürünü"],["Süt (tam yağlı)",61,"1 su bardağı",200,"Süt ürünü"],["Ayran",38,"1 bardak",200,"Süt ürünü"],["Kefir",55,"1 bardak",200,"Süt ürünü"],
+["Baklava",430,"1 dilim",35,"Tatlı"],["Künefe",350,"1 porsiyon",150,"Tatlı"],["Sütlaç",130,"1 kase",200,"Tatlı"],["Kazandibi",155,"1 porsiyon",150,"Tatlı"],["Revani",330,"1 dilim",80,"Tatlı"],
+["Lokum",360,"1 adet",15,"Tatlı"],["Tahin helvası",520,"1 dilim",40,"Tatlı"],["Aşure",140,"1 kase",200,"Tatlı"],["Dondurma",207,"1 top",50,"Tatlı"],["Sütlü çikolata",535,"1 küçük bar",30,"Tatlı"],
+["Kek",380,"1 dilim",60,"Tatlı"],["Kurabiye",480,"1 adet",20,"Tatlı"],
+["Elma",52,"1 orta",180,"Meyve"],["Muz",89,"1 orta",120,"Meyve"],["Portakal",47,"1 orta",180,"Meyve"],["Mandalina",53,"1 orta",90,"Meyve"],["Çilek",32,"1 kase",150,"Meyve"],
+["Üzüm",69,"1 kase",150,"Meyve"],["Karpuz",30,"1 dilim",300,"Meyve"],["Kavun",34,"1 dilim",200,"Meyve"],["Armut",57,"1 orta",180,"Meyve"],["Şeftali",39,"1 orta",150,"Meyve"],
+["Kuru kayısı",241,"5 adet",35,"Meyve"],["Hurma",280,"3 adet",24,"Meyve"],["Taze incir",74,"1 adet",50,"Meyve"],
+["Fındık",628,"1 avuç",30,"Kuruyemiş"],["Ceviz",654,"1 avuç",30,"Kuruyemiş"],["Badem",579,"1 avuç",30,"Kuruyemiş"],["Yer fıstığı",567,"1 avuç",30,"Kuruyemiş"],["Antep fıstığı",560,"1 avuç",30,"Kuruyemiş"],["Leblebi",370,"1 avuç",30,"Kuruyemiş"],["Ay çekirdeği içi",584,"1 avuç",30,"Kuruyemiş"],
+["Çay (şekersiz)",1,"1 bardak",100,"İçecek"],["Küp şeker",400,"1 adet",3,"İçecek"],["Türk kahvesi (şekersiz)",8,"1 fincan",65,"İçecek"],["Filtre kahve",2,"1 kupa",240,"İçecek"],
+["Latte",55,"1 orta boy",350,"İçecek"],["Kola",42,"1 kutu",330,"İçecek"],["Portakal suyu",45,"1 bardak",200,"İçecek"],["Salep",95,"1 bardak",200,"İçecek"],["Boza",105,"1 bardak",200,"İçecek"],
+["Bira",43,"1 şişe",500,"İçecek"],["Şarap",83,"1 kadeh",150,"İçecek"]
+].map(([n,k,p,g,c])=>({n,k,p,g,c}));
+const MEALS=[["kahvalti","Kahvaltı"],["ogle","Öğle"],["aksam","Akşam"],["ara","Ara öğün"]];
+const KEY="tabak.v1";
+let S={profile:null,manual:null,days:{},custom:[]};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/\u0307/g,"").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a");
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=n=>Math.round(n).toLocaleString("tr-TR");
+let day=new Date();day.setHours(12,0,0,0);
+const isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+
+function calcGoal(p){
+ if(!p||!p.age||!p.hgt||!p.wgt||!p.sex)return null;
+ const bmr=10*p.wgt+6.25*p.hgt-5*p.age+(p.sex==="e"?5:-161);
+ let g=bmr*(+p.act||1.2)+(+p.aim||0);
+ const floor=p.sex==="e"?1500:1200;
+ return {g:Math.round(Math.max(g,floor)/10)*10,floored:g<floor};
+}
+const goal=()=>S.manual||(calcGoal(S.profile)||{}).g||2000;
+const entries=k=>S.days[k]||[];
+const total=k=>entries(k).reduce((a,e)=>a+e.kcal,0);
+
+function renderToday(){
+ const k=dkey(day),t=total(k),G=goal(),today=dkey(new Date());
+ const y=new Date();y.setDate(y.getDate()-1);
+ $("#dlabel").textContent=k===today?"Bugün":k===dkey(y)?"Dün":day.toLocaleDateString("tr-TR",{day:"numeric",month:"short",weekday:"short"});
+ $("#next").disabled=k>=today;$("#next").style.opacity=k>=today?.35:1;
+ $("#eaten").textContent=fmt(t);$("#goal").textContent=fmt(G);
+ const r=G-t;$("#remL").textContent=r>=0?"Kalan":"Hedefin üstü";$("#rem").textContent=fmt(Math.abs(r));
+ $("#cnt").textContent=entries(k).length;
+ $("#arc").style.strokeDashoffset=402-402*Math.min(t/G,1);
+ $("#setup").hidden=!!(S.manual||calcGoal(S.profile));
+ $("#meals").innerHTML=MEALS.map(([id,name])=>{
+  const es=entries(k).filter(e=>e.meal===id),mt=es.reduce((a,e)=>a+e.kcal,0);
+  return `<div class="meal"><div class="mh"><div><h2>${name}</h2><span>${fmt(mt)} kcal</span></div><button data-add="${id}">+ Ekle</button></div>`+
+  (es.length?es.map(e=>`<div class="item"><div>${esc(e.name)}<small>${esc(e.desc)}</small></div><strong>${fmt(e.kcal)} kcal</strong><button class="del" data-del="${e.id}" aria-label="${esc(e.name)} sil">×</button></div>`).join(""):`<p class="empty">Henüz bir şey eklenmedi.</p>`)+`</div>`;
+ }).join("");
+}
+function renderHist(){
+ const G=goal(),rows=[];let sum=0,n=0;
+ for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const t=total(dkey(d));if(t>0){sum+=t;n++}rows.push([d,t])}
+ const max=Math.max(G*1.25,...rows.map(r=>r[1]));
+ $("#avg").textContent=n?fmt(sum/n):"-";$("#days").textContent=n+" / 7";
+ $("#hist").innerHTML=rows.map(([d,t])=>`<div class="hrow"><span>${d.toLocaleDateString("tr-TR",{weekday:"short",day:"numeric"})}</span><div class="bar"><i class="${t>G?"over":""}" style="width:${t/max*100}%"></i><u style="left:${G/max*100}%"></u></div><b>${t?fmt(t):"-"}</b></div>`).join("");
+}
+let P=Object.assign({sex:"",age:"",hgt:"",wgt:"",act:"1.2",aim:"0"},S.profile||{});
+function renderProf(){
+ for(const [sel,key] of [["#sex","sex"],["#aim","aim"]])for(const b of document.querySelectorAll(sel+" button"))b.setAttribute("aria-pressed",String(b.dataset.v===String(P[key])));
+ $("#age").value=P.age;$("#hgt").value=P.hgt;$("#wgt").value=P.wgt;$("#act").value=P.act;$("#manual").value=S.manual||"";
+ updCalc();
+}
+function readProf(){P.age=+$("#age").value||"";P.hgt=+$("#hgt").value||"";P.wgt=+$("#wgt").value||"";P.act=$("#act").value}
+function updCalc(){const c=calcGoal(P);$("#calc").textContent=c?fmt(c.g)+" kcal":"-";$("#calcNote").textContent=c?(c.floored?"Güvenli alt sınıra yükseltildi. Daha düşük bir hedef için uzmana danış.":"Bu, kilo hedefine göre günlük tahmini ihtiyacın."):"Bilgilerini girince hesaplanır."}
+
+let view="today";
+function go(v){view=v;for(const s of ["today","hist","prof"])$("#v-"+s).hidden=s!==v;
+ for(const b of document.querySelectorAll("nav.bn [data-go]"))b.toggleAttribute("aria-current",b.dataset.go===v),b.dataset.go===v&&b.setAttribute("aria-current","page");
+ if(v==="today")renderToday();if(v==="hist")renderHist();if(v==="prof")renderProf();window.scrollTo(0,0)}
+
+// --- ekleme ekranı ---
+let tab="search",meal="kahvalti",cat="Tümü",query="",picked=null,scanner=null;
+const defMeal=()=>{const h=new Date().getHours();return h<11?"kahvalti":h<16?"ogle":h<21?"aksam":"ara"};
+function openAdd(m){meal=m||defMeal();picked=null;tab="search";$("#sheet").hidden=false;document.body.style.overflow="hidden";renderPane()}
+function closeAdd(){stopScan();$("#sheet").hidden=true;document.body.style.overflow="";renderToday()}
+function allFoods(){return S.custom.map(f=>Object.assign({c:"Benim yemeklerim"},f)).concat(FOODS)}
+function renderPane(){
+ for(const b of document.querySelectorAll("#tabs button"))b.setAttribute("aria-pressed",String(b.dataset.t===tab));
+ if(tab!=="barcode")stopScan();
+ if(picked)return renderPortion();
+ const p=$("#pane");
+ if(tab==="search"){
+  const cats=["Tümü",...new Set(allFoods().map(f=>f.c))];
+  p.innerHTML=`<input class="q" id="q" type="search" placeholder="Yemek ara: mercimek, simit, köfte..." value="${esc(query)}" autocomplete="off"><div class="cats">${cats.map(c=>`<button data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("")}</div><div class="fl" id="fl"></div>`;
+  renderList();
+ }else if(tab==="barcode"){
+  if(!isNative){p.innerHTML=`<p class="msg">Barkod okutma telefondaki uygulamada çalışır: kamera paketin barkodunu okur ve kalori bilgisi Open Food Facts veritabanından gelir. Bu önizlemede kamera kullanılamıyor.</p>`;return}
+  p.innerHTML=`<div class="scan" id="reader"></div><p class="msg" id="smsg">Barkodu kameraya göster.</p><div class="two" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input class="q" id="bc" inputmode="numeric" placeholder="ya da barkod numarasını yaz"><button class="btn" style="width:auto;padding:0 18px" id="bcGo">Bul</button></div>`;
+  startScan();
+ }else if(tab==="custom"){
+  p.innerHTML=`<form class="pf" id="cf"><label>Yemeğin adı<input id="cn" required maxlength="60" placeholder="Örn. annemin mercimek köftesi"></label><div class="two"><label>100 gramda kalori<input id="ck" type="number" inputmode="numeric" required min="0" max="950"></label><label>Porsiyon (gram)<input id="cg" type="number" inputmode="numeric" min="1" max="2000" value="100"></label></div><button class="btn" type="submit">Kaydet ve seç</button></form>`+(S.custom.length?`<h3 style="margin:20px 0 6px">Kaydettiklerin</h3><div class="fl">${S.custom.map((f,i)=>`<button data-cu="${i}"><div>${esc(f.n)}<small>${esc(f.p)} (${f.g} g)</small></div><strong>${fmt(f.k)} kcal/100 g</strong></button>`).join("")}</div>`:"");
+ }else{
+  p.innerHTML=`<p class="msg">Fotoğraftan yemek tanıma bir sonraki sürümde gelecek. Telefonun içinde çalışan bir yapay zekâ modeliyle yapılacak, bu yüzden ücretsiz kalacak.</p>`;
+ }
+}
+function renderList(){
+ const q=norm(query.trim());
+ let list=allFoods().filter(f=>(cat==="Tümü"||f.c===cat)&&(!q||norm(f.n).includes(q)));
+ if(q)list.sort((a,b)=>norm(a.n).indexOf(q)-norm(b.n).indexOf(q));
+ $("#fl").innerHTML=list.length?list.slice(0,80).map(f=>`<button data-f="${esc(f.n)}"><div>${esc(f.n)}<small>${esc(f.p)} · ${f.g} g</small></div><strong>${fmt(f.k*f.g/100)} kcal</strong></button>`).join(""):`<p class="msg">Bulunamadı. "Kendi yemeğim" sekmesinden ekleyebilirsin.</p>`;
+}
+let qty=1,unit="p";
+function pick(f){picked=f;qty=1;unit=f.g?"p":"g";if(!f.g){picked.g=100;unit="g";qty=100}renderPane()}
+function grams(){return unit==="p"?qty*picked.g:qty}
+function renderPortion(){
+ const f=picked;
+ $("#pane").innerHTML=`<div class="pp"><div><small class="msg">${esc(f.c||"")}</small><h3>${esc(f.n)}</h3><span class="msg">${fmt(f.k)} kcal / 100 g</span></div>
+ <div class="seg" style="grid-template-columns:1fr 1fr"><button data-u="p" aria-pressed="${unit==="p"}">${esc(f.p||"porsiyon")} (${f.g} g)</button><button data-u="g" aria-pressed="${unit==="g"}">Gram</button></div>
+ <div class="step"><button data-s="-1" aria-label="Azalt">−</button><input id="qty" type="number" inputmode="decimal" step="${unit==="p"?0.5:10}" min="0" value="${qty}" aria-label="Miktar"><button data-s="1" aria-label="Artır">+</button></div>
+ <label class="pf" style="display:grid;gap:4px;font-weight:500">Öğün<select id="meal" style="height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px">${MEALS.map(([id,n])=>`<option value="${id}" ${id===meal?"selected":""}>${n}</option>`).join("")}</select></label>
+ <div class="tot"><span>${fmt(grams())} g</span><strong id="tk">${fmt(f.k*grams()/100)} kcal</strong></div>
+ <button class="btn" id="addIt">Ekle</button><button class="btn ghost" id="back">Geri</button></div>`;
+}
+function updTot(){$("#tk").textContent=fmt(picked.k*grams()/100)+" kcal";$("#tk").previousElementSibling.textContent=fmt(grams())+" g"}
+function addPicked(){
+ const g=grams();if(!(g>0))return;
+ const k=dkey(day);(S.days[k]=S.days[k]||[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:picked.n,kcal:Math.round(picked.k*g/100),desc:(unit==="p"?`${qty} × ${picked.p||"porsiyon"} · `:"")+fmt(g)+" g",meal:$("#meal").value,t:Date.now()});
+ save();closeAdd();
+}
+
+// --- barkod (yalnızca uygulamada) ---
+function loadLib(){return new Promise((res,rej)=>{if(window.Html5Qrcode)return res();const s=document.createElement("script");s.src="lib/html5-qrcode.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function startScan(){
+ try{await loadLib();if(tab!=="barcode"||picked)return;
+  scanner=new Html5Qrcode("reader");
+  await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:150}},code=>{stopScan();lookup(code)},()=>{});
+ }catch(e){const m=$("#smsg");if(m)m.textContent="Kamera açılamadı. Kamera iznini kontrol et ya da barkod numarasını elle yaz."}
+}
+function stopScan(){if(scanner){const s=scanner;scanner=null;s.stop().then(()=>s.clear()).catch(()=>{})}}
+async function lookup(code){
+ code=String(code).replace(/\D/g,"");if(code.length<8)return;
+ const m=$("#smsg");if(m)m.textContent="Aranıyor: "+code;
+ try{
+  const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_tr,brands,nutriments,serving_quantity,serving_size`);
+  const j=await r.json();const p=j.product;const k=p&&p.nutriments&&(p.nutriments["energy-kcal_100g"]??(p.nutriments["energy_100g"]?p.nutriments["energy_100g"]/4.184:null));
+  if(!p||k==null){if(m)m.textContent="Bu ürün veritabanında yok ya da kalori bilgisi eksik. Kendi yemeğim sekmesinden ekleyebilirsin.";return}
+  const name=(p.product_name_tr||p.product_name||"Ürün "+code)+(p.brands?" ("+p.brands.split(",")[0]+")":"");
+  const sq=+p.serving_quantity;
+  pick({n:name,k:Math.round(k),p:sq?"1 porsiyon":"",g:sq||0,c:"Barkod"});
+ }catch(e){if(m)m.textContent="İnternet bağlantısı yok ya da sunucuya ulaşılamadı."}
+}
+
+// --- olaylar ---
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.go)go(t.dataset.go);
+ else if(t.id==="openAdd")openAdd();
+ else if(t.id==="closeAdd")closeAdd();
+ else if(t.dataset.add)openAdd(t.dataset.add);
+ else if(t.dataset.del){const k=dkey(day);S.days[k]=entries(k).filter(x=>x.id!==t.dataset.del);save();renderToday()}
+ else if(t.id==="prev"){day.setDate(day.getDate()-1);renderToday()}
+ else if(t.id==="next"){if(dkey(day)<dkey(new Date())){day.setDate(day.getDate()+1);renderToday()}}
+ else if(t.dataset.t){tab=t.dataset.t;picked=null;renderPane()}
+ else if(t.dataset.cat){cat=t.dataset.cat;renderPane()}
+ else if(t.dataset.f){pick(allFoods().find(f=>f.n===t.dataset.f))}
+ else if(t.dataset.cu){pick(Object.assign({c:"Benim yemeklerim"},S.custom[+t.dataset.cu]))}
+ else if(t.dataset.u){const g=grams();unit=t.dataset.u;qty=unit==="p"?Math.max(.5,Math.round(g/picked.g*2)/2):Math.round(g);renderPortion()}
+ else if(t.dataset.s){const st=unit==="p"?.5:10;qty=Math.max(0,Math.round((qty+st*t.dataset.s)*10)/10);$("#qty").value=qty;updTot()}
+ else if(t.id==="addIt")addPicked();
+ else if(t.id==="back"){picked=null;renderPane()}
+ else if(t.id==="bcGo")lookup($("#bc").value);
+ else if(t.closest("#sex,#aim")){const key=t.closest("#sex")?"sex":"aim";P[key]=t.dataset.v;readProf();renderProf()}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="q"){query=e.target.value;renderList()}
+ else if(e.target.id==="qty"){qty=+e.target.value||0;updTot()}
+ else if(e.target.closest("#pf")){readProf();updCalc()}
+});
+document.addEventListener("submit",e=>{
+ e.preventDefault();
+ if(e.target.id==="pf"){readProf();S.profile=Object.assign({},P);const m=+$("#manual").value;S.manual=m>=1000?m:null;save();go("today")}
+ if(e.target.id==="cf"){const f={n:$("#cn").value.trim(),k:+$("#ck").value,g:+$("#cg").value||100,p:"1 porsiyon"};if(!f.n)return;S.custom.unshift(f);S.custom=S.custom.slice(0,200);save();pick(Object.assign({c:"Benim yemeklerim"},f))}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeAdd()});
+
+// --- reklam (yalnızca uygulamada, AdMob) ---
+// Yayından önce TEST kimliklerini kendi AdMob kimliklerinle değiştir.
+const AD_BANNER_ID="ca-app-pub-3940256099942544/6300978111";
+const AD_TESTING=true;
+async function ads(){
+ if(!isNative)return;
+ const call=(m,o)=>window.Capacitor.nativePromise("AdMob",m,o||{});
+ $("#ad").classList.add("native");$("#ad").textContent="";
+ try{
+  await call("initialize",{initializeForTesting:AD_TESTING});
+  try{const c=await call("requestConsentInfo");if(c&&c.isConsentFormAvailable&&c.status==="REQUIRED")await call("showConsentForm")}catch(e){}
+  await call("showBanner",{adId:AD_BANNER_ID,adSize:"ADAPTIVE_BANNER",position:"BOTTOM_CENTER",margin:0,isTesting:AD_TESTING});
+ }catch(e){console.log("AdMob",e)}
+}
+
+go("today");ads();
+}
+</script>
+</body>
+</html>

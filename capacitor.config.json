@@ -1,0 +1,9 @@
+{
+  "appId": "com.tabakapp.kalori",
+  "appName": "Tabak",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "SystemBars": { "insetsHandling": "css", "initialViewportFitValueHint": "cover" }
+  }
+}

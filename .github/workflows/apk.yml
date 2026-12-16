@@ -1,0 +1,45 @@
+name: APK derle
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Paketleri kur
+        run: npm ci
+
+      - name: Web dosyalarini Android projesine kopyala
+        run: |
+          mkdir -p www/lib
+          cp node_modules/html5-qrcode/html5-qrcode.min.js www/lib/
+          npx cap sync android
+
+      - name: APK derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabak-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
