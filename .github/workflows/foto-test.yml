@@ -30,6 +30,8 @@ jobs:
           curl -sfL -o img/ekmek.png https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/bread.png || true
           curl -sfL -A "Mozilla/5.0 TabakTest" -o img/pizza.jpg "https://upload.wikimedia.org/wikipedia/commons/a/a3/Eq_it-na_pizza-margherita_sep2005_sml.jpg" || true
           curl -sfL -A "Mozilla/5.0 TabakTest" -o img/hamburger.jpg "https://upload.wikimedia.org/wikipedia/commons/4/4d/Cheeseburger.jpg" || true
+          commons(){ curl -sf -A "TabakTest/1.0 (github actions)" "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$1")&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=1000&format=json" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const p=Object.values(JSON.parse(d).query.pages)[0];console.log(p.imageinfo[0].thumburl||p.imageinfo[0].url)})'; }
+          for q in "mercimek çorbası" "karnıyarık" "lahmacun" "restaurant menu board prices"; do u=$(commons "$q" || true); f="img/$(echo "$q" | tr ' ' '-' ).jpg"; [ "$q" = "restaurant menu board prices" ] && f=img/menu.jpg; [ -n "$u" ] && curl -sfL -A "TabakTest/1.0" -o "$f" "$u" && echo "$q -> $u" || true; done
           ls -la img
       - name: Testi çalıştır
         run: node test/foto.mjs img/*

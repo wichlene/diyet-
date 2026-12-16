@@ -9,13 +9,14 @@ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:393,h
 pg.on('console',m=>console.log('[sayfa]',m.text()));
 await pg.addInitScript(()=>{window.Capacitor={isNativePlatform:()=>true,nativePromise:()=>Promise.reject(new Error('yok'))}});
 await pg.goto('http://localhost:8080/');
-for(const img of process.argv.slice(2)){
+for(const arg of process.argv.slice(2)){
+  const menu=arg.includes('menu');const img=arg;
   const t0=Date.now();
-  await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.click('#qPlate');
+  await pg.evaluate(()=>localStorage.clear());await pg.reload();await pg.click(menu?'#qMenu':'#qPlate');
   await pg.setInputFiles('#fGal',img);
   try{await pg.waitForSelector('#pAdd, [data-cand], #pRetry, #pAd',{timeout:300000})}catch(e){console.log('ZAMAN AŞIMI')}
-  const names=await pg.$$eval('[data-nm]',els=>els.map(e=>e.value));
-  console.log(`== ${img} (${((Date.now()-t0)/1000).toFixed(1)} sn):`, names.length?'AI: '+names.join(', '):'', (await pg.textContent('#pane')).replace(/\s+/g,' ').slice(0,300));
+  const names=await pg.$$eval('.fi',els=>els.map(e=>{const n=e.querySelector('[data-nm]');const t=n?n.value:(e.querySelector('b')||{}).textContent;const k=(e.querySelector('.kc')||{}).textContent||'';return t+' '+k}));
+  console.log(`== ${img} (${((Date.now()-t0)/1000).toFixed(1)} sn):`, (await pg.textContent('.src').catch(()=>''))+' | '+names.join(', '), (await pg.textContent('#pane')).replace(/\s+/g,' ').slice(0,300));
   await pg.screenshot({path:`test/sonuc-${img.split('/').pop()}.png`});
   await pg.click('#closeAdd');
 }
