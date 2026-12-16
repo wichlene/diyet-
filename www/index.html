@@ -393,7 +393,7 @@ function setStat(o){Object.assign(photo,o);showStat()}
 async function getClf(){
  if(clf)return clf;
  if(!clfLoading)clfLoading=(async()=>{
-  const T=await import("./lib/transformers.web.min.js");
+  const T=await import("./lib/transformers.min.js");
   T.env.allowLocalModels=false;
   const files={};
   clf=await T.pipeline("image-classification",MODEL_ID,{dtype:MODEL_DTYPE,progress_callback:x=>{

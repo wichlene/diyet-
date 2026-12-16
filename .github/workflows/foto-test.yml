@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       - run: |
           mkdir -p www/lib
-          cp node_modules/@huggingface/transformers/dist/transformers.web.min.js www/lib/
+          cp node_modules/@huggingface/transformers/dist/transformers.min.js www/lib/
           npm i --no-save playwright@1
           npx playwright install --with-deps chromium
       - name: Örnek fotoğrafları indir
