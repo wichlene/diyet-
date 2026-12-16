@@ -349,9 +349,10 @@ const remaining=()=>goal()-total(dkey(day));
 
 // --- kota ---
 function q(){const t=todayK();if(S.quota.d!==t)S.quota={d:t,used:0,bonus:0};return S.quota}
-const UNLIMITED=!!CFG.unlimited;
+// Şimdilik herkes için sınırsız. Yayında sınır için config.js içinde unlimited:false verilecek.
+const UNLIMITED=CFG.unlimited!==false;
 const freeLeft=()=>{if(UNLIMITED)return Infinity;const x=q();return Math.max(0,FREE_PER_DAY+x.bonus-x.used)};
-function renderQuota(){const n=freeLeft();if(n===Infinity){$("#quota").textContent="Sınırsız analiz (test sürümü)";return}$("#quota").innerHTML=n?`${ico('<path d="M5 12l4 4 10-10"/>')}`.replace("<svg",'<svg width="16" height="16"')+` Bugün ${n} ücretsiz analiz hakkın var`:`Ücretsiz hakkın kullanıldı · sonraki analizler kısa bir reklamla`}
+function renderQuota(){const n=freeLeft();if(n===Infinity){$("#quota").textContent="Sınırsız ücretsiz analiz";return}$("#quota").innerHTML=n?`${ico('<path d="M5 12l4 4 10-10"/>')}`.replace("<svg",'<svg width="16" height="16"')+` Bugün ${n} ücretsiz analiz hakkın var`:`Ücretsiz hakkın kullanıldı · sonraki analizler kısa bir reklamla`}
 
 // --- ekranlar ---
 function renderToday(){
