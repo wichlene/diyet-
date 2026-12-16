@@ -2,6 +2,9 @@ name: Fotoğraf tanıma testi
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['www/**', 'test/**', '.github/workflows/foto-test.yml']
 
 jobs:
   test:
