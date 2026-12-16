@@ -6,8 +6,8 @@ Türk yemeklerini de içeren, reklamla desteklenen ücretsiz bir kalori takip uy
 
 1. Bu klasördeki dosyaları GitHub'daki deponun `main` dalına yükle.
 2. Deponun **Actions** sekmesinde "APK derle" işi kendiliğinden başlar (yaklaşık 5-10 dakika).
-3. İş yeşil tik alınca içine gir, sayfanın altındaki **Artifacts** bölümünden `tabak-apk` dosyasını indir.
-4. Zip'i aç, `app-debug.apk` dosyasını telefona at ve kur (telefon "bilinmeyen kaynak" izni isteyebilir).
+3. İş bitince deponun ana sayfasında sağdaki **Releases** bölümüne gir, en üstteki sürümden `.apk` dosyasını indir.
+4. APK dosyasını telefona at ve kur (telefon "bilinmeyen kaynak" izni isteyebilir).
 
 ## Dosyalar
 
