@@ -1,4 +1,4 @@
-package com.tabakapp.kalori;
+package com.diyetiste.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

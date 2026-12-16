@@ -1,3 +1,4 @@
 node_modules/
 www/lib/
 .DS_Store
+www/config.js

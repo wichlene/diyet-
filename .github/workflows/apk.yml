@@ -33,9 +33,12 @@ jobs:
         run: npm ci
 
       - name: Web dosyalarini Android projesine kopyala
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
         run: |
+          node -e 'require("fs").writeFileSync("www/config.js","window.DIYETISTE_CONFIG="+JSON.stringify({geminiKey:process.env.GEMINI_API_KEY||"",bannerId:process.env.ADMOB_BANNER_ID||""})+";")'
           mkdir -p www/lib
-          cp node_modules/html5-qrcode/html5-qrcode.min.js www/lib/
           cp node_modules/@huggingface/transformers/dist/transformers.min.js www/lib/
           npx cap sync android
 
@@ -49,8 +52,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk tabak-${{ github.run_number }}.apk
-          gh release create "deneme-${{ github.run_number }}" "tabak-${{ github.run_number }}.apk" \
-            --title "Tabak deneme sürümü ${{ github.run_number }}" \
+          cp android/app/build/outputs/apk/debug/app-debug.apk diyetiste-${{ github.run_number }}.apk
+          gh release create "deneme-${{ github.run_number }}" "diyetiste-${{ github.run_number }}.apk" \
+            --title "Diyetİste deneme sürümü ${{ github.run_number }}" \
             --notes "Telefona kurup denemek için. Google Play'e yüklenecek sürüm değildir." \
             --prerelease --target "${{ github.sha }}"

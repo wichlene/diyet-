@@ -1,6 +1,6 @@
 {
-  "appId": "com.tabakapp.kalori",
-  "appName": "Tabak",
+  "appId": "com.diyetiste.app",
+  "appName": "Diyetİste",
   "webDir": "www",
   "plugins": {
     "CapacitorHttp": {

@@ -16,7 +16,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: |
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node -e 'require("fs").writeFileSync("www/config.js","window.DIYETISTE_CONFIG="+JSON.stringify({geminiKey:process.env.GEMINI_API_KEY||""})+";")'
           mkdir -p www/lib
           cp node_modules/@huggingface/transformers/dist/transformers.min.js www/lib/
           npm i --no-save playwright@1

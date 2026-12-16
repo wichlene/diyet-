@@ -1,4 +1,4 @@
-# Tabak - ücretsiz kalori takibi
+# Diyetİste - fotoğrafla kalori takibi
 
 Türk yemeklerini de içeren, reklamla desteklenen ücretsiz bir kalori takip uygulaması (Capacitor + HTML).
 
