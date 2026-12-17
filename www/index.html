@@ -514,9 +514,11 @@ async function gemini(dataUrl,menu){
  let lastE;
  for(const m of GEMINI_MODELS){
   try{
-   const send=()=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},body:JSON.stringify(body)});
+   const lite=/lite/.test(m),limit=lite?25000:30000;
+   const send=async()=>{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),limit);try{return await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},body:JSON.stringify(body),signal:ac.signal})}finally{clearTimeout(tm)}};
+   if(photo&&photo.state==="busy"&&m!==GEMINI_MODELS[0])setP({stage:"Biraz daha sürüyor, tekrar deneniyor"});
    let r=await send();
-   for(let i=0;i<2&&(r.status===429||r.status>=500);i++){await new Promise(z=>setTimeout(z,2500*(i+1)));r=await send()}
+   if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,2000));r=await send()}
    if(!r.ok){lastE=new Error(m+" HTTP "+r.status);console.log("gemini",m,r.status);continue}
    const j=await r.json();
    const txt=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||"").join("");
