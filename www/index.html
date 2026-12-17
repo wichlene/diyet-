@@ -493,7 +493,8 @@ async function prep(file){
 }
 const PROMPT_PLATE=`Bu fotoğraftaki yiyecek ve içecekleri tespit et. Türk mutfağını çok iyi bil (ör. mercimek çorbası, karnıyarık, mantı, lahmacun, pilav, cacık, börek, baklava).
 Her ayrı yiyecek için: Türkçe adı, fotoğrafta görünen porsiyonun tahmini gramı (tabak, kase, çatal gibi nesnelerin boyutuna göre), bu porsiyonun toplam kalorisi (kcal) ve protein, karbonhidrat, yağ gramları.
-Aynı yemeği iki kez yazma. Ekmek, içecek, sos gibi görünen ekleri ayrı öğe olarak yaz. Fotoğraf bir fırın vitrini, tezgâh ya da çok kişilik servis gibiyse bir kişinin yiyeceği tek porsiyonu tahmin et. Fotoğrafta yiyecek yoksa yiyecek_var=false ve boş liste döndür.`;
+Aynı yemeği iki kez yazma. Ekmek, içecek, sos gibi görünen ekleri ayrı öğe olarak yaz. Fotoğraf bir fırın vitrini, tezgâh ya da çok kişilik servis gibiyse bir kişinin yiyeceği tek porsiyonu tahmin et.
+Benzer görünen yiyecekleri şekline ve iç dokusuna göre dikkatle ayırt et: simit kapalı bir halkadır; halka olmayan susamlı, pekmezli ya da katmanlı hamur işleri poğaça, açma, çatal veya börektir. Pide ile lahmacun, köfte ile kebap, pilav ile bulgur pilavı gibi benzerleri karıştırma. Emin değilsen en olası Türkçe adı yaz ve kaloriyi o yiyeceğe göre hesapla. Fotoğrafta yiyecek yoksa yiyecek_var=false ve boş liste döndür.`;
 const PROMPT_MENU=`Bu bir restoran ya da kafe menüsü fotoğrafı. Menüde okunan her yemek ve içeceği listele (en fazla 30). Adları menüde yazdığı gibi, Türkçe ise Türkçe yaz.
 Her biri için Türkiye'deki restoranlarda tipik 1 porsiyonun gramını, toplam kalorisini (kcal) ve protein, karbonhidrat, yağ gramlarını tahmin et. Fiyatları yazma.
 Fotoğraf bir menü değilse ya da yazılar okunmuyorsa yiyecek_var=false ve boş liste döndür.`;
