@@ -907,11 +907,11 @@ async function resched(){
  if(!n.on)return;
  try{await LN("createChannel",{id:"hatirlatma",name:"Hatırlatmalar",description:"Öğün, su ve seri hatırlatmaları",importance:3,visibility:1})}catch(e){}
  const L=[],hm=t=>t.split(":").map(Number);
- MEALS.forEach(([id],i)=>{const m=n.meals[id];if(m&&m.on&&MEAL_TXT[id]){const [h,mi]=hm(m.t);L.push({id:101+i,title:MEAL_TXT[id][0],body:MEAL_TXT[id][1],channelId:"hatirlatma",extra:{go:"photo"},schedule:{on:{hour:h,minute:mi},allowWhileIdle:false}})}});
- if(n.water.on){let j=0;for(let h=n.water.from;h<=n.water.to;h+=n.water.every)L.push({id:201+(j++),title:"Su içme zamanı",body:"Bir bardak su iç ve ana ekrandan ekle.",channelId:"hatirlatma",schedule:{on:{hour:h,minute:0},allowWhileIdle:false}})}
+ MEALS.forEach(([id],i)=>{const m=n.meals[id];if(m&&m.on&&MEAL_TXT[id]){const [h,mi]=hm(m.t);L.push({id:101+i,title:MEAL_TXT[id][0],body:MEAL_TXT[id][1],channelId:"hatirlatma",extra:{go:"photo"},schedule:{on:{hour:h,minute:mi},allowWhileIdle:false},isExactNotification:false})}});
+ if(n.water.on){let j=0;for(let h=n.water.from;h<=n.water.to;h+=n.water.every)L.push({id:201+(j++),title:"Su içme zamanı",body:"Bir bardak su iç ve ana ekrandan ekle.",channelId:"hatirlatma",schedule:{on:{hour:h,minute:0},allowWhileIdle:false},isExactNotification:false})}
  if(n.streak.on){const [h,mi]=hm(n.streak.t);const d=new Date();d.setHours(h,mi,0,0);
   if(entries(todayK()).length||d<=new Date())d.setDate(d.getDate()+1);
-  const sk=streak();L.push({id:301,title:sk?sk+" günlük serin devam etsin":"Bugünü kaydetmeyi unutma",body:"Bugün henüz yemek eklemedin. Bir fotoğraf yeter.",channelId:"hatirlatma",extra:{go:"photo"},schedule:{at:d.toISOString(),allowWhileIdle:false}})}
+  const sk=streak();L.push({id:301,title:sk?sk+" günlük serin devam etsin":"Bugünü kaydetmeyi unutma",body:"Bugün henüz yemek eklemedin. Bir fotoğraf yeter.",channelId:"hatirlatma",extra:{go:"photo"},schedule:{at:d.toISOString(),allowWhileIdle:false},isExactNotification:false})}
  try{if(L.length)await LN("schedule",{notifications:L})}catch(e){console.log("notif",e)}
 }
 async function enableNotif(){const n=N();n.asked=true;const ok=await askNotif();n.on=ok;save();if(ok)resched();renderToday();return ok}
