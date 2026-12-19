@@ -82,7 +82,7 @@ header{background:var(--red);color:#fff;padding:calc(10px + var(--st)) 16px 0;bo
   <div class="sum">
    <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="14"/><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#ffb703"/></linearGradient></defs><circle id="arc" cx="75" cy="75" r="64" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="402"/></svg><b><span id="eaten">0</span><small>kcal yendi</small></b></div>
    <div class="stats">
-    <div><span>Hedef</span><strong id="goal">2000</strong></div>
+    <div><span>Hedef <button class="ib" data-info="1" aria-label="Kalori nasıl hesaplanıyor?">i</button></span><strong id="goal">2000</strong></div>
     <div><span id="remL">Kalan</span><strong id="rem">2000</strong></div>
     <div><span>Seri</span><strong id="streak">-</strong></div>
    </div>
@@ -150,6 +150,18 @@ main{padding:18px 16px calc(64px + var(--adh) + var(--sb) + 28px)}
 .setl button:last-child{border:0}
 .setl button svg{width:18px;height:18px;color:var(--mute)}
 .legal{font-size:15px;line-height:1.6}
+.ib{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:700 13px/1 Georgia,serif;font-style:italic;padding:0;margin-left:4px;vertical-align:1px;opacity:.85}
+.howl{display:block;border:0;background:none;color:var(--redd);font-weight:600;font-size:14px;padding:10px 2px 0;text-decoration:underline}
+.calc{background:var(--card);border-radius:18px;overflow:hidden}
+.calc div{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px}
+.calc div:last-child{border:0;background:var(--red);color:#fff;font-weight:700;font-size:17px}
+.calc small{display:block;color:var(--mute);font-size:12px}
+.calc div:last-child small{color:#fff;opacity:.85}
+.calc span{flex:1;min-width:0}
+.calc b{white-space:nowrap;flex:none}
+.itabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--card);border-radius:14px}
+.itabs button{height:40px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--mute)}
+.itabs button[aria-pressed=true]{background:var(--red);color:#fff}
 .nrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 12px;min-height:60px}
 .nrow div{flex:1}
 .nrow b{display:block;font-size:16px}
@@ -440,7 +452,7 @@ function calc(p){
  const h=+p.h;o.bmi=w/((h/100)**2);
  o.bmiCat=o.bmi<18.5?"Zayıf":o.bmi<25?"Normal":o.bmi<30?"Fazla kilolu":"Obez";
  o.ideal=[18.5*(h/100)**2,24.9*(h/100)**2];
- const bmr=10*w+6.25*h-5*age+(p.sex==="e"?5:-161);o.tdee=bmr*(+p.act||1.2);
+ const bmr=10*w+6.25*h-5*age+(p.sex==="e"?5:-161);o.bmr=bmr;o.act=+p.act||1.2;o.tdee=bmr*o.act;
  const t=+p.t||w,pace=+p.pace||.5;o.target=t;
  o.tooLow=t<o.ideal[0]-0.1;
  let dir=Math.abs(t-w)<0.3||o.tooLow?0:t<w?-1:1;
@@ -556,7 +568,7 @@ function renderPlan(){
  let when="";
  if(c.dir){const d=new Date();d.setDate(d.getDate()+Math.round(c.weeks*7));when=`${c.dir<0?"Haftada "+fmt(c.pace,2)+" kg vererek":"Haftada "+fmt(c.pace,2)+" kg alarak"} hedefine yaklaşık <b>${fmt(Math.ceil(c.weeks))} haftada</b> (${d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})}) ulaşırsın.`}
  else when="Kilonu korumaya yönelik plan.";
- el.innerHTML=`<h2>Günlük kalori hedefin</h2><strong class="k">${fmt(G)} kcal</strong>
+ el.innerHTML=`<h2>Günlük kalori hedefin <button type="button" class="ib" data-info="1" aria-label="Nasıl hesaplandı?">i</button></h2><strong class="k">${fmt(G)} kcal</strong>
  <div class="pg"><div>Protein<b>${fmt(G*s[0]/4)} g</b></div><div>Karbonhidrat<b>${fmt(G*s[1]/4)} g</b></div><div>Yağ<b>${fmt(G*s[2]/9)} g</b></div><div>Su<b>${fmt(c.water/1000,1)} L</b></div><div>VKİ<b>${fmt(c.bmi,1)}</b></div><div>İdeal kilo<b>${fmt(c.ideal[0])}-${fmt(c.ideal[1])}</b></div></div>
  <p>${when} Bakım kalorin yaklaşık ${fmt(c.tdee)} kcal.</p>`+
  (c.tooLow?`<div class="alert">Hedef kilon sağlıklı aralığın (VKİ 18,5) altında. Plan bu yüzden kilonu korumaya göre hesaplandı. Hedefini bir uzmanla konuş.</div>`:"")+
@@ -606,7 +618,7 @@ function render(){
   <div class="tot"><span>${menu?"Seçilen":"Toplam"} · ${on.length} öğe</span><strong>${fmt(tk)} kcal</strong></div>
   <label style="display:grid;gap:4px;font-weight:500">Öğün<select id="meal" class="sel">${MEALS.map(([id,n])=>`<option value="${id}" ${id===meal?"selected":""}>${n}</option>`).join("")}</select></label>
   <div style="display:grid;gap:8px;margin-top:12px"><button class="btn" id="pAdd" ${on.length?"":"disabled style='opacity:.5'"}>Öğüne ekle</button><button class="btn ghost" id="pNew">Başka fotoğraf</button></div>
-  <span class="src">${photo.src==="ai"?(photo.refining?'<span class="spin"></span>Hızlı sonuç · daha hassas analiz yapılıyor':"Yapay zekâ tahmini"):photo.src==="demo"?"Önizleme: örnek sonuç":"Çevrimdışı tanıma"}${menu?"":" · Gramı değiştirince kalori de güncellenir"}</span>`;
+  <button type="button" class="howl" data-info="food">Bu kaloriler nasıl hesaplandı?</button><span class="src">${photo.src==="ai"?(photo.refining?'<span class="spin"></span>Hızlı sonuç · daha hassas analiz yapılıyor':"Yapay zekâ tahmini"):photo.src==="demo"?"Önizleme: örnek sonuç":"Çevrimdışı tanıma"}${menu?"":" · Gramı değiştirince kalori de güncellenir"}</span>`;
  }
  p.innerHTML=h;
 }
@@ -932,7 +944,7 @@ let onb=function(step){ob.step=step;const o=ob.p;$("#onb").hidden=false;document
   <ul class="feat"><li><span>${ico('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>')}</span><div><b>${c.dir?(c.dir<0?"Haftada "+fmt(c.pace,2)+" kg vererek":"Haftada "+fmt(c.pace,2)+" kg alarak"):"Kilonu koruyarak"}</b><small>${c.dir?"Hedefine tahminen "+d.toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"})+" tarihinde ulaşırsın.":"Bakım kalorinle dengede kalırsın."}</small></div></li>
   <li><span>${ico('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>')}</span><div><b>Günde ${fmt(c.water/1000,1)} L su</b><small>Ana ekrandan bardak bardak takip edebilirsin.</small></div></li></ul>
   ${c.tooLow||c.floored?`<div class="alert">${c.tooLow?"Hedef kilon sağlıklı aralığın altında olduğu için plan kilonu korumaya göre hesaplandı.":"Kalori hedefin güvenli alt sınıra yükseltildi."} Ayrıntılar için bir uzmana danış.</div>`:""}
-  <div class="foot"><button class="btn" data-ofin="photo">${ico('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}İlk tabağımı çekeyim</button><button class="btn ghost" data-ofin="home">Ana ekrana geç</button></div>`}
+  <button type="button" class="howl" data-info="1" style="text-align:center">Bu hedef nasıl hesaplandı?</button><div class="foot"><button class="btn" data-ofin="photo">${ico('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}İlk tabağımı çekeyim</button><button class="btn ghost" data-ofin="home">Ana ekrana geç</button></div>`}
  B.scrollTop=0}
 function onbRead(){const o=ob.p,v=id=>$(id)&&$(id).value;
  if($("#oN")){o.name=v("#oN").trim();o.by=+v("#oBy")||"";o.h=+v("#oH")||"";o.w=+v("#oW")||""}
@@ -1047,6 +1059,34 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(t.id==="oRes")$("#fImp").click();
  else if(t.id==="impYes"&&pendingImp){S=Object.assign({profile:null,manual:null,days:{},thumbs:{},measures:[],quota:{}},pendingImp);S.onboarded=true;save();location.reload()}
 });
+
+// --- "Nasıl hesaplıyoruz?" ---
+function info(tab){
+ const c=calc(),p=S.profile||{},st=STYLES[p.style]||STYLES.den,G=goal(),X=ico('<path d="M6 6l12 12M18 6L6 18"/>');
+ const acts={"1.2":"çok az hareket","1.375":"hafif hareket","1.55":"orta hareket","1.725":"yüksek hareket"};
+ let body;
+ if(tab==="food")body=`<div class="legal">
+ <h4>1. Yemek tanınır</h4><p>Fotoğrafın Google'ın Gemini yapay zekâsına gönderilir. Yapay zekâ her yemeğin şekline, rengine, iç dokusuna ve pişirme yöntemine bakarak ne olduğunu belirler. Emin olamadığı yemeklerde "Başka bir şey mi?" seçenekleri sunar.</p>
+ <h4>2. Porsiyon tahmin edilir</h4><p>Tabak, kase, bardak, çatal ve kaşık gibi boyutu bilinen nesneler ölçek olarak kullanılır ve görünen yemeğin gramı tahmin edilir. Yazarak eklediğinde, miktar belirtmezsen Türkiye'deki tipik bir porsiyon esas alınır.</p>
+ <h4>3. Kalori ve besin değerleri hesaplanır</h4><p>Gram, o yemeğin bilinen besin değerleriyle çarpılır. Kızartma, tereyağı ve sos gibi kaloriyi artıran ayrıntılar hesaba katılır. Her gram protein ve karbonhidrat 4 kcal, her gram yağ 9 kcal'dir.</p>
+ <h4>4. Sen düzeltirsin</h4><p>Gramı değiştirdiğinde kalori ve besin değerleri aynı oranda yeniden hesaplanır. Yanlış tanınan yemeğin adını değiştirebilir, eksik olanı ekleyebilirsin.</p>
+ <p class="alert" style="margin-top:10px">Sonuçlar tahmindir. Aynı yemek tarifine, yağ ve şeker miktarına göre farklı kalorili olabilir. Fotoğrafı tabağın üstünden ve iyi ışıkta çekmek tahmini iyileştirir.</p></div>`;
+ else body=c.kcal?`<p class="msg" style="margin:0">Senin bilgilerinle hesap adım adım:</p>
+ <div class="calc">
+ <div><span>Bazal metabolizma<small>Vücudunun dinlenirken harcadığı enerji (Mifflin-St Jeor: kilo ${fmt(c.w,1)} kg, boy ${fmt(p.h)} cm, yaş ${fmt(c.age)})</small></span><b>${fmt(c.bmr)} kcal</b></div>
+ <div><span>× ${fmt(c.act,3)} hareket katsayısı<small>${acts[String(p.act)]||"hareket düzeyin"}</small></span><b>${fmt(c.tdee)} kcal</b></div>
+ <div><span>${c.dir<0?"− kilo verme açığı":c.dir>0?"+ kilo alma fazlası":"Kilo koruma"}<small>${c.dir?"1 kg ≈ 7.700 kcal · haftada "+fmt(c.pace,2)+" kg için günde "+fmt(c.pace*7700/7)+" kcal":"Bakım kalorinle dengede kalırsın"}</small></span><b>${c.dir?(c.dir<0?"−":"+")+fmt(c.pace*7700/7)+" kcal":"0"}</b></div>
+ ${c.floored?`<div><span>Güvenli alt sınır<small>${p.sex==="e"?"Erkekler için en az 1.500":"Kadınlar için en az 1.200"} kcal uygulanır</small></span><b>↑</b></div>`:""}
+ ${S.manual?`<div><span>Elle belirlediğin hedef<small>Profil'de kendin yazdın</small></span><b>${fmt(S.manual)} kcal</b></div>`:""}
+ <div><span>Günlük hedefin<small>${c.dir&&c.weeks?"Hedefe yaklaşık "+fmt(Math.ceil(c.weeks))+" haftada ulaşırsın":"Her gün bu kadar kalori"}</small></span><b>${fmt(G)} kcal</b></div></div>
+ <div class="legal"><h4>Makrolar</h4><p>${p.style==="pro"?"Yüksek protein":p.style==="dk"?"Düşük karbonhidrat":"Dengeli"} beslenme tarzına göre kalorinin %${st[0]*100}'i protein, %${st[1]*100}'i karbonhidrat, %${st[2]*100}'i yağdan gelir: <b>${fmt(G*st[0]/4)} g protein, ${fmt(G*st[1]/4)} g karbonhidrat, ${fmt(G*st[2]/9)} g yağ.</b></p>
+ <h4>Su</h4><p>Kilo başına 33 ml: ${fmt(c.w,1)} kg × 33 ml ≈ <b>${fmt(c.water/1000,1)} litre</b>.</p>
+ <h4>Vücut analizi</h4><p>Vücut kitle indeksi (VKİ) kilonun boyunun karesine bölünmesiyle bulunur${c.bmi?": <b>"+fmt(c.bmi,1)+"</b> ("+c.bmiCat+")":""}. Vücut yağ oranı, İlerleme'ye girdiğin bel, boyun${p.sex==="k"?" ve kalça":""} ölçüleriyle ABD Donanması formülüyle hesaplanır.</p>
+ <p class="alert" style="margin-top:10px">Bu formüller çoğu yetişkin için iyi bir başlangıç noktasıdır ama kişisel farklılıkları tam yansıtmaz. Hamilelik, emzirme, 18 yaş altı ya da bir sağlık sorunun varsa planını doktor veya diyetisyenle yap.</p></div>`
+ :`<p class="msg">Günlük kalori hedefin, profilindeki bilgilerle hesaplanır: önce vücudunun dinlenirken harcadığı enerji bulunur, hareket düzeyinle çarpılır, sonra kilo verme ya da alma hedefine göre düzenlenir.</p><button class="btn" data-go="prof" id="edX">Profilimi doldur</button>`;
+ ovOpen(`<div class="row2"><h3>Nasıl hesaplıyoruz?</h3><button class="x" id="edX" aria-label="Kapat">${X}</button></div>
+ <div class="itabs"><button data-itab="goal" aria-pressed="${tab!=="food"}">Günlük hedef</button><button data-itab="food" aria-pressed="${tab==="food"}">Yemek kalorisi</button></div>${body}<button class="btn ghost" id="edX">Anladım</button>`)}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-info],[data-itab]");if(!t)return;e.preventDefault();info(t.dataset.info==="food"||t.dataset.itab==="food"?"food":"goal")});
 
 go("today");ads();showVer();
 if(!S.onboarded)onb(0);
