@@ -675,28 +675,52 @@ async function ads(){
 }
 
 // --- güncelleme kontrolü ---
-const VERSION=+CFG.version||0, REPO="wichlene/diyet-";
+// Ekran ve mantık değişiklikleri uygulama içinde indirilip yeniden başlatılarak uygulanır (APK gerekmez).
+// Yalnızca yerel (native) parçalar değiştiğinde APK güncellemesi istenir.
+const VERSION=+CFG.version||0, NATIVE=+CFG.native||1, REPO="wichlene/diyet-";
+const upd=(m,o)=>window.Capacitor.nativePromise("CapacitorUpdater",m,o||{});
+const canOTA=()=>isNative&&NATIVE>=2;
 function showVer(t){const el=$("#verTxt");if(el)el.textContent=t||("Sürüm 1.0."+(VERSION||"önizleme"))}
+let otaBusy=false;
 async function checkUpdate(manual){
  if(manual)showVer("Kontrol ediliyor...");
  try{
-  if(!manual&&S.updChk&&Date.now()-S.updChk<6*3600e3&&S.updInfo&&S.updInfo.n<=VERSION)return;
   const r=await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=10`,{headers:{Accept:"application/vnd.github+json"}});
   if(!r.ok)throw new Error("HTTP "+r.status);
   const list=await r.json();let best=null;
-  for(const rel of list){const m=/^deneme-(\d+)$/.exec(rel.tag_name||"");const a=(rel.assets||[]).find(x=>/\.apk$/.test(x.name));if(m&&a&&(!best||+m[1]>best.n))best={n:+m[1],url:a.browser_download_url}}
-  S.updChk=Date.now();S.updInfo=best;save();
-  if(best&&best.n>VERSION)showUpd(best);else if(manual)showVer("En güncel sürümü kullanıyorsun (1.0."+VERSION+")");
+  for(const rel of list){const m=/^deneme-(\d+)$/.exec(rel.tag_name||"");if(!m)continue;const as=rel.assets||[];
+   const apk=as.find(x=>/\.apk$/.test(x.name)),web=as.find(x=>/^web-\d+\.zip$/.test(x.name));
+   const nv=+((/native=(\d+)/.exec(rel.body||"")||[])[1]||1);
+   if(apk&&(!best||+m[1]>best.n))best={n:+m[1],apk:apk.browser_download_url,web:web&&web.browser_download_url,native:nv}}
+  S.updChk=Date.now();save();
+  if(!best||best.n<=VERSION){if(manual)showVer("En güncel sürümü kullanıyorsun (1.0."+VERSION+")");return}
+  if(canOTA()&&best.web&&best.native<=NATIVE)return ota(best,manual);
+  showUpd(best,"apk");
  }catch(e){if(manual)showVer("Güncelleme sunucusuna ulaşılamadı. Biraz sonra tekrar dene.")}
 }
-function showUpd(b){const el=$("#upd");el.innerHTML=`<div><b>Yeni güncelleme var</b>Sürüm 1.0.${b.n} hazır</div><button id="updGo">Güncelle</button><button class="later" id="updLater">Sonra</button>`;el.hidden=false;el.dataset.url=b.url;showVer("Yeni sürüm var: 1.0."+b.n)}
+async function ota(b,manual){
+ if(otaBusy)return;otaBusy=true;
+ if(manual)showVer("Güncelleme indiriliyor...");
+ try{
+  const bundle=await upd("download",{url:b.web,version:String(b.n)});
+  await upd("next",{id:bundle.id});
+  b.id=bundle.id;showUpd(b,"ota");
+ }catch(e){console.log("ota",e);showUpd(b,"apk")}
+ finally{otaBusy=false}
+}
+function showUpd(b,kind){const el=$("#upd");
+ el.innerHTML=kind==="ota"?`<div><b>Güncelleme hazır</b>Sürüm 1.0.${b.n} indirildi</div><button id="updGo">Yeniden başlat</button><button class="later" id="updLater">Sonra</button>`
+  :`<div><b>Yeni güncelleme var</b>Sürüm 1.0.${b.n} için kurulum gerekiyor</div><button id="updGo">Güncelle</button><button class="later" id="updLater">Sonra</button>`;
+ el.hidden=false;el.dataset.kind=kind;el.dataset.url=b.apk;el.dataset.id=b.id||"";
+ showVer(kind==="ota"?"Güncelleme hazır: 1.0."+b.n+" (uygulama yeniden açılınca da kurulur)":"Yeni sürüm var: 1.0."+b.n)}
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
- if(t.id==="updGo"){location.href=$("#upd").dataset.url}
+ if(t.id==="updGo"){const el=$("#upd");if(el.dataset.kind==="ota"){t.textContent="Başlatılıyor...";upd("set",{id:el.dataset.id}).catch(()=>{})}else location.href=el.dataset.url}
  else if(t.id==="updLater"){$("#upd").hidden=true}
  else if(t.id==="chkUpd"){checkUpdate(true)}});
+if(canOTA())upd("notifyAppReady").catch(()=>{});
 
 go("today");ads();showVer();
-if(isNative&&VERSION){if(S.updInfo&&S.updInfo.n>VERSION)showUpd(S.updInfo);checkUpdate(false)}
+if(isNative&&VERSION)setTimeout(()=>checkUpdate(false),1500);
 }
 </script>
 </body>

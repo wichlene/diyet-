@@ -38,7 +38,7 @@ jobs:
           ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           ADMOB_REWARD_ID: ${{ secrets.ADMOB_REWARD_ID }}
         run: |
-          node -e 'require("fs").writeFileSync("www/config.js","window.DIYETISTE_CONFIG="+JSON.stringify({geminiKey:process.env.GEMINI_API_KEY||"",bannerId:process.env.ADMOB_BANNER_ID||"",rewardId:process.env.ADMOB_REWARD_ID||"",version:+process.env.GITHUB_RUN_NUMBER,unlimited:true})+";")'
+          node -e 'require("fs").writeFileSync("www/config.js","window.DIYETISTE_CONFIG="+JSON.stringify({geminiKey:process.env.GEMINI_API_KEY||"",bannerId:process.env.ADMOB_BANNER_ID||"",rewardId:process.env.ADMOB_REWARD_ID||"",version:+process.env.GITHUB_RUN_NUMBER,native:+require("fs").readFileSync("native-version.txt","utf8").trim()})+";")'
           mkdir -p www/lib
           cp node_modules/@huggingface/transformers/dist/transformers.min.js www/lib/
           npx cap sync android
@@ -54,7 +54,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk diyetiste-${{ github.run_number }}.apk
-          gh release create "deneme-${{ github.run_number }}" "diyetiste-${{ github.run_number }}.apk" \
+          (cd www && zip -qr ../web-${{ github.run_number }}.zip .)
+          gh release create "deneme-${{ github.run_number }}" "diyetiste-${{ github.run_number }}.apk" "web-${{ github.run_number }}.zip" \
             --title "Diyetİste deneme sürümü ${{ github.run_number }}" \
-            --notes "Telefona kurup denemek için. Google Play'e yüklenecek sürüm değildir." \
+            --notes "native=$(cat native-version.txt) · Telefona kurup denemek için. Google Play'e yüklenecek sürüm değildir." \
             --prerelease --target "${{ github.sha }}"
