@@ -150,6 +150,25 @@ main{padding:18px 16px calc(64px + var(--adh) + var(--sb) + 28px)}
 .setl button:last-child{border:0}
 .setl button svg{width:18px;height:18px;color:var(--mute)}
 .legal{font-size:15px;line-height:1.6}
+.coach{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(60,20,10,.05),0 4px 14px rgba(60,20,10,.04)}
+.coach h2,.mcard h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.coach h2 span,.mcard h2 span{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:light-dark(#e2f4e6,#16331f);color:var(--pro)}
+.coach h2 svg,.mcard h2 svg{width:18px;height:18px}
+.tips2{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.tips2 li{display:flex;gap:10px;font-size:14.5px;line-height:1.45}
+.tips2 li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--c,var(--pro))}
+.mcard{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(60,20,10,.05),0 4px 14px rgba(60,20,10,.04)}
+.mcard h2 span{background:var(--soft);color:var(--redd)}
+.mcard .sub{color:var(--mute);font-size:14px;margin:6px 0 10px}
+.mm2{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.mm2 b{font-size:15px}
+.mm2 .k{font-weight:700;color:var(--redd);white-space:nowrap}
+.mm2 p{grid-column:1/2;margin:0;color:var(--mute);font-size:13.5px}
+.mm2 button{height:36px;border-radius:12px;border:0;background:var(--soft);color:var(--redd);font-weight:600;padding:0 12px}
+.mm2 button.done{background:light-dark(#e2f4e6,#16331f);color:var(--pro)}
+.mrow{display:flex;gap:8px;margin-top:8px}
+.mrow button{flex:1;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.mrow button svg,.mcard .btn svg{width:18px;height:18px;flex:none}
 .ib{width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:700 13px/1 Georgia,serif;font-style:italic;padding:0;margin-left:4px;vertical-align:1px;opacity:.85}
 .howl{display:block;border:0;background:none;color:var(--redd);font-weight:600;font-size:14px;padding:10px 2px 0;text-decoration:underline}
 .calc{background:var(--card);border-radius:18px;overflow:hidden}
@@ -498,7 +517,7 @@ function renderToday(){
  const none=!entries(k).length;
  const askN=isNative&&!(S.notif&&S.notif.asked);
  $("#meals").innerHTML=(askN?`<div class="nask"><div><b>Hatırlatmaları açalım mı?</b><span>Öğün saatlerinde ve su içmen gerektiğinde nazikçe hatırlatırız.</span></div><div class="bb"><button class="y" id="nYes">Aç</button><button class="n" id="nNo">Şimdi değil</button></div></div>`:"")+(none&&k===todayK()?`<div class="empty"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="var(--soft)"/><circle cx="32" cy="32" r="17" fill="var(--card)"/><path d="M14 10v14M10 10v8a4 4 0 0 0 8 0v-8M14 24v30M50 10c-4 0-6 6-6 14 0 4 2 6 6 6v24" fill="none" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/></svg><div><b>Bugünün ilk öğününü ekle</b><span>Tabağının fotoğrafını çek, gerisini Diyetİste halletsin.</span></div></div>`:"")+
- `<div class="water"><div class="wt"><div><h2>Su</h2><span>${fmt(wd/1000,2)} / ${fmt(wt/1000,1)} L</span></div><div class="wb"><button data-wa="-250" aria-label="Bir bardak çıkar">${ico('<path d="M6 12h12"/>')}</button><button data-wa="250" class="plus" aria-label="Bir bardak su ekle">${ico('<path d="M12 5v14M5 12h14"/>')}<span>250 ml</span></button></div></div><div class="gl">${Array.from({length:gl},(_,i)=>`<i class="${i<Math.round(wd/250)?"on":""}"></i>`).join("")}</div></div>`+
+ coachCard(k)+menuCard(k)+`<div class="water"><div class="wt"><div><h2>Su</h2><span>${fmt(wd/1000,2)} / ${fmt(wt/1000,1)} L</span></div><div class="wb"><button data-wa="-250" aria-label="Bir bardak çıkar">${ico('<path d="M6 12h12"/>')}</button><button data-wa="250" class="plus" aria-label="Bir bardak su ekle">${ico('<path d="M12 5v14M5 12h14"/>')}<span>250 ml</span></button></div></div><div class="gl">${Array.from({length:gl},(_,i)=>`<i class="${i<Math.round(wd/250)?"on":""}"></i>`).join("")}</div></div>`+
  MEALS.map(([id,name,bg,fg,path])=>{
   const es=entries(k).filter(e=>e.meal===id),mt=es.reduce((a,e)=>a+e.kcal,0);
   return `<div class="meal"><div class="mh"><span class="mi" style="background:${bg}">${ico(path,fg)}</span><div><h2>${name}</h2><span>${es.length?fmt(mt)+" kcal":"Henüz bir şey yok"}</span></div><button data-add="${id}" aria-label="${name} için fotoğraf çek">${ico('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}</button></div>`+
@@ -774,7 +793,7 @@ function addAll(){
  const k=dkey(day),m=$("#meal").value,th="t"+Date.now().toString(36);
  if(photo.thumb)S.thumbs[th]=photo.thumb;
  (S.days[k]=S.days[k]||[]).push(...on.map((x,i)=>({id:th+i,name:x.n.trim()||"Yemek",kcal:Math.round(x.kcal),p:Math.round(x.p),c:Math.round(x.c),f:Math.round(x.f),g:Math.round(x.g),desc:fmt(x.g)+" g · "+fmt(x.p)+"P "+fmt(x.c)+"K "+fmt(x.f)+"Y",meal:m,th,t:Date.now()})));
- pruneThumbs(30);save();closeAdd();resched();hap("ok");toast(on.length+" öğe "+MEALS.find(x=>x[0]===m)[1].toLocaleLowerCase("tr")+" öğününe eklendi");
+ pruneThumbs(30);save();closeAdd();resched();hap("ok");toast(on.length+" öğe "+MEALS.find(x=>x[0]===m)[1].toLocaleLowerCase("tr")+" öğününe eklendi · kalan "+fmt(Math.max(0,goal()-total(k)))+" kcal");
 }
 
 // --- olaylar ---
@@ -1087,6 +1106,78 @@ function info(tab){
  ovOpen(`<div class="row2"><h3>Nasıl hesaplıyoruz?</h3><button class="x" id="edX" aria-label="Kapat">${X}</button></div>
  <div class="itabs"><button data-itab="goal" aria-pressed="${tab!=="food"}">Günlük hedef</button><button data-itab="food" aria-pressed="${tab==="food"}">Yemek kalorisi</button></div>${body}<button class="btn ghost" id="edX">Anladım</button>`)}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-info],[data-itab]");if(!t)return;e.preventDefault();info(t.dataset.info==="food"||t.dataset.itab==="food"?"food":"goal")});
+
+// --- koç: yediklerine göre anlık tavsiye (internetsiz, kurallı) ---
+function coachTips(k){
+ const t=total(k),G=goal(),c=calc(),pr=total(k,"p"),cb=total(k,"c"),ft=total(k,"f"),es=entries(k),isT=k===todayK(),h=new Date().getHours();
+ const tg=macroT(),T=[],wd=(S.water||{})[k]||0,wt=c.water||2000;
+ const add=(x,col)=>T.push([x,col]);
+ if(!es.length){if(isT)add(h<11?"Güne protein içeren bir kahvaltıyla başla: yumurta, peynir ya da yoğurt seni öğlene kadar tok tutar.":"Bugün henüz bir şey eklemedin. Yediklerini fotoğrafla ya da yazarak ekle, sana göre tavsiye vereyim.");return T}
+ const kc=pr*4+cb*4+ft*9||1,ps=pr*4/kc,fs=ft*9/kc,cs=cb*4/kc;
+ if(t>G*1.1)add("Bugün hedefinin "+fmt(t-G)+" kcal üzerindesin. Tek bir günlük aşım sorun değil; ertesi gün öğün atlamadan planına normal devam et.","var(--sun)");
+ else if(t>=G*.9)add("Harika gidiyorsun: bugün hedefinle neredeyse birebir dengedesin.");
+ else if(isT&&h>=20&&G-t>500)add("Bugün hedefinin "+fmt(G-t)+" kcal altında kaldın. Çok düşük kalori uzun vadede metabolizmayı yavaşlatabilir; yoğurt, meyve ya da bir avuç kuruyemişle dengeleyebilirsin.","var(--sun)");
+ else if(isT)add("Kalan "+fmt(G-t)+" kcal'in var. "+(h<15?"Öğle için":"Akşam için")+" bunun yaklaşık "+fmt((G-t)*(h<15?.45:.75))+" kcal'lik kısmını ayırabilirsin.");
+ if(t>400&&ps<.15)add("Protein düşük kalıyor ("+fmt(pr)+" / "+fmt(tg.p)+" g). Sonraki öğüne tavuk, balık, yumurta, yoğurt ya da kuru baklagil ekle.","var(--redd)");
+ else if(pr>=tg.p*.9)add("Protein hedefini tutturdun, kaslarını korumana yardım eder.");
+ if(t>400&&fs>.4)add("Yağ oranı yüksek (%"+fmt(fs*100)+"). Kızartma yerine ızgara, fırın ya da haşlama tercih et; salataya yağı ölçerek ekle.","var(--redd)");
+ if(t>400&&cs>.6)add("Karbonhidrat ağırlıklı besleniyorsun. Ekmek ve pilavı biraz azaltıp yanına sebze ve protein eklersen daha uzun tok kalırsın.","var(--sun)");
+ if(isT&&h>=14&&wd<wt*.4)add("Su içmeyi unutma: şu ana kadar "+fmt(wd/1000,1)+" L içtin, hedefin "+fmt(wt/1000,1)+" L.","#1c7ed6");
+ return T.slice(0,3);
+}
+function coachCard(k){const T=coachTips(k);if(!T.length)return"";
+ return `<div class="coach"><h2><span>${ico('<path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path d="M9.5 20.5h5"/>')}</span>Koçun</h2><ul class="tips2">${T.map(([x,c])=>`<li style="${c?"--c:"+c:""}">${esc(x)}</li>`).join("")}</ul></div>`}
+
+// --- hedefe göre günlük menü ---
+const MENU_SCHEMA={type:"OBJECT",properties:{ogunler:{type:"ARRAY",items:{type:"OBJECT",properties:{ogun:{type:"STRING",enum:["kahvalti","ogle","aksam","ara"]},baslik:{type:"STRING"},ogeler:{type:"ARRAY",items:ALT},gramlar:{type:"ARRAY",items:{type:"NUMBER"}}},required:["ogun","baslik","ogeler","gramlar"]}},ipucu:{type:"STRING"}},required:["ogunler"]};
+const TPL={kahvalti:["Peynirli omlet kahvaltısı",[["2 yumurtalı omlet",120,190,13,1,15],["Beyaz peynir",40,104,7,1,8],["Tam buğday ekmeği",50,125,5,22,2],["Domates ve salatalık",150,25,1,5,0]]],
+ ogle:["Izgara tavuk tabağı",[["Izgara tavuk göğsü",150,248,46,0,6],["Bulgur pilavı",150,225,6,45,3],["Çoban salata",200,100,2,10,6]]],
+ aksam:["Mercimek çorbası ve köfte",[["Mercimek çorbası",250,165,9,22,4],["Izgara köfte",120,300,23,4,22],["Yoğurt",150,90,5,7,5]]],
+ ara:["Meyve ve kuruyemiş",[["Elma",180,94,0,25,0],["Badem",20,116,4,4,10]]]};
+function menuLocal(plan){return plan.map(([og,kc])=>{const [b,its]=TPL[og];const tot=its.reduce((a,x)=>a+x[2],0),r=kc/tot;
+ return {ogun:og,baslik:b,items:its.map(x=>({n:x[0],g:Math.round(x[1]*r),kcal:x[2]*r,p:x[3]*r,c:x[4]*r,f:x[5]*r}))}})}
+async function genMenu(){
+ const k=dkey(day),G=goal(),tg=macroT(),p=S.profile||{},eaten=new Set(entries(k).map(e=>e.meal));
+ const left=MEALS.map(m=>m[0]).filter(id=>!eaten.has(id));
+ if(!left.length){toast("Bugünün tüm öğünlerini eklemişsin");return}
+ const rem=Math.max(300,G-total(k));const share={kahvalti:.25,ogle:.35,aksam:.3,ara:.1};const ssum=left.reduce((a,id)=>a+share[id],0);
+ const plan=left.map(id=>[id,Math.round(rem*share[id]/ssum)]);
+ S.menus=S.menus||{};S.menus[k]={loading:true};renderToday();
+ let meals=null,tip="";
+ if(GEMINI_KEY){try{
+  const st={pro:"yüksek protein",dk:"düşük karbonhidrat"}[p.style]||"dengeli";
+  const prompt=`Sen Türk mutfağını iyi bilen bir diyetisyensin. Aşağıdaki kişiye bugünün kalan öğünleri için ev yapımı, kolay bulunur ve mevsimine uygun bir Türk mutfağı menüsü hazırla.
+Günlük hedef: ${G} kcal (protein ${Math.round(tg.p)} g, karbonhidrat ${Math.round(tg.c)} g, yağ ${Math.round(tg.f)} g), beslenme tarzı: ${st}. Bugün şimdiye kadar yediği: ${total(k)} kcal, ${total(k,"p")} g protein.
+Planlanacak öğünler ve hedef kalorileri: ${plan.map(([id,kc])=>MEALS.find(m=>m[0]===id)[1]+" ≈ "+kc+" kcal").join(", ")}.
+Her öğün için kısa bir başlık ve 2-4 yiyecek ver; her yiyeceğin adını, gramını (gramlar dizisinde aynı sırayla), kalori ve makrolarını yaz. Öğünün toplam kalorisi hedefe yakın olsun. Proteini gün boyuna dengeli dağıt. Son olarak bir cümlelik pratik bir ipucu yaz.`;
+  const body={contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.7,responseMimeType:"application/json",responseSchema:MENU_SCHEMA}};
+  for(const m of GEMINI_FAST){try{const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),25000);
+   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_KEY},body:JSON.stringify(body),signal:ac.signal});clearTimeout(tm);
+   if(!r.ok)continue;const j=await r.json();const o=JSON.parse(j.candidates[0].content.parts.map(x=>x.text||"").join(""));
+   meals=(o.ogunler||[]).filter(x=>left.includes(x.ogun)).map(x=>({ogun:x.ogun,baslik:String(x.baslik||"").slice(0,60),items:(x.ogeler||[]).slice(0,5).map((a,i)=>({n:String(a.ad).slice(0,50),g:Math.round(+(x.gramlar||[])[i]||100),kcal:+a.kcal||0,p:+a.protein||0,c:+a.karbonhidrat||0,f:+a.yag||0}))})).filter(x=>x.items.length);
+   tip=String(o.ipucu||"").slice(0,200);if(meals.length)break}catch(e){}}
+ }catch(e){}}
+ if(!meals||!meals.length){meals=menuLocal(plan);tip=GEMINI_KEY?"İnternet bağlantısı olmadığı için hazır bir örnek menü gösteriyorum.":"Örnek menü: kalorin hedefine göre ölçeklendi."}
+ S.menus[k]={at:Date.now(),meals,tip};
+ for(const d in S.menus)if(d<dkey(new Date(Date.now()-7*864e5)))delete S.menus[d];
+ save();renderToday();hap("ok");
+}
+function menuCard(k){
+ if(!(S.manual||calc().kcal))return"";
+ const isT=k===todayK(),mn=(S.menus||{})[k];
+ if(!isT&&!(mn&&mn.meals))return"";
+ const head=`<h2><span>${ico('<path d="M4 4v7a4 4 0 0 0 8 0V4M8 4v16M17 4c-2 0-3 3-3 7h3v9"/>')}</span>Bugünün menüsü</h2>`;
+ if(!mn)return `<div class="mcard">${head}<p class="sub">Hedefin ${fmt(goal())} kcal. Yediklerini hesaba katarak kalan öğünlerin için Türk mutfağından bir menü hazırlayayım.</p><button class="btn" id="mkMenu">${ico('<path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>')}Hedefime göre menü oluştur</button></div>`;
+ if(mn.loading)return `<div class="mcard">${head}<p class="sub"><span class="spin"></span>Menün hazırlanıyor...</p>${[0,1,2].map(()=>'<div class="mm2"><span class="sk" style="width:55%"></span><span class="sk" style="width:60px"></span></div>').join("")}</div>`;
+ return `<div class="mcard">${head}${mn.tip?`<p class="sub">${esc(mn.tip)}</p>`:""}${mn.meals.map((m,i)=>{const kc=m.items.reduce((a,x)=>a+x.kcal,0),nm=(MEALS.find(x=>x[0]===m.ogun)||[,""])[1];
+  return `<div class="mm2"><b>${esc(nm)} · ${esc(m.baslik)}</b><span class="k">${fmt(kc)} kcal</span><p>${m.items.map(x=>esc(x.n)+" ("+fmt(x.g)+" g)").join(", ")}</p>${isT?`<button data-ate="${i}" class="${m.done?"done":""}" ${m.done?"disabled":""}>${m.done?"Eklendi":"Yedim"}</button>`:""}</div>`}).join("")}
+ ${isT?`<div class="mrow"><button id="mkMenu">${ico('<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>')}Yeni menü</button></div>`:""}</div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="mkMenu"){t.disabled=true;genMenu()}
+ else if(t.dataset.ate){const k=dkey(day),mn=S.menus[k],m=mn.meals[+t.dataset.ate];if(!m||m.done)return;const th="m"+Date.now().toString(36);
+  (S.days[k]=S.days[k]||[]).push(...m.items.map((x,i)=>({id:th+i,name:x.n,g:x.g,kcal:Math.round(x.kcal),p:Math.round(x.p),c:Math.round(x.c),f:Math.round(x.f),desc:fmt(x.g)+" g · "+fmt(x.p)+"P "+fmt(x.c)+"K "+fmt(x.f)+"Y",meal:m.ogun,t:Date.now()})));
+  m.done=true;save();resched();hap("ok");toast(m.items.length+" öğe eklendi · kalan "+fmt(Math.max(0,goal()-total(k)))+" kcal");renderToday()}
+});
 
 go("today");ads();showVer();
 if(!S.onboarded)onb(0);
