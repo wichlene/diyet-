@@ -17,6 +17,10 @@
       "statsUrl": "",
       "appReadyTimeout": 15000,
       "resetWhenUpdate": true
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_diyetiste",
+      "iconColor": "#E4472D"
     }
   }
 }
