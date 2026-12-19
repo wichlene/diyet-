@@ -464,7 +464,7 @@ function render(){
  const st=photo.state;
  let h=`<div class="shot"><img src="${photo.url}" alt="${menu?"Menü":"Yemek"} fotoğrafı">${st==="busy"?'<div class="scanl"></div>':""}</div>`;
  if(st==="gate")h+=`<div class="gate"><h3>Günlük ücretsiz hakkın doldu</h3><p class="msg" style="margin:0">Kısa bir reklam izle, bu ${menu?"menüyü":"fotoğrafı"} hemen analiz edelim. Yarın yeni ücretsiz hakkın olacak.</p><button class="btn sun" id="pAd">${ico('<path d="M8 5v14l11-7z"/>')}Reklam izle ve analiz et</button><button class="btn ghost" id="pNew">Vazgeç</button>${photo.adErr?`<p class="msg" style="margin:0">${esc(photo.adErr)}</p>`:""}</div>`;
- else if(st==="busy")h+=`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b id="stg">${esc(photo.stage||"Analiz ediliyor...")}</b><span class="pct">${photo.pct!=null?"%"+photo.pct:""}</span></div><div class="prog"><i style="width:${photo.pct!=null?photo.pct:35}%"></i></div></div>`;
+ else if(st==="busy")h+=`<div style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><b id="stg">${esc(photo.stage||"Analiz ediliyor...")}</b><span class="pct">${photo.pct!=null?"%"+photo.pct:""}</span></div><div class="prog"><i style="width:${photo.pct!=null?photo.pct:35}%"></i></div><p class="msg" id="tip" style="margin:10px 2px 0">${esc(TIPS[0])}</p></div>`;
  else if(st==="err")h+=`<p class="msg">${esc(photo.err)}</p><div style="display:grid;gap:8px"><button class="btn" id="pRetry">Tekrar dene</button><button class="btn ghost" id="pNew">Başka fotoğraf</button></div>`;
  else if(st==="pick"){
   h+=`<h3 style="margin:16px 2px 8px">Bu hangisi?</h3><div class="found">${photo.cands.map((c,i)=>`<div class="fi" style="cursor:pointer" data-cand="${i}"><b>${esc(c.n)}</b><span class="kc">%${Math.round(c.score*100)}</span></div>`).join("")}<div class="fi" style="cursor:pointer" data-cand="-1"><b>Hiçbiri, elle yazacağım</b><span></span></div></div><span class="src">Çevrimdışı tanıma kullanıldı</span>`;
@@ -482,7 +482,10 @@ function render(){
  }
  p.innerHTML=h;
 }
-function setP(o){if(!photo)return;Object.assign(photo,o);
+const TIPS=["Yapay zekâ her yemeğin şekline, iç dokusuna ve pişirme yöntemine bakıyor.","Sonuçtan sonra gramı değiştirirsen kalori de kendiliğinden güncellenir.","Yanlış tanırsa \"Başka bir şey mi?\" seçeneklerinden birine dokun.","Çayına şeker attıysan \"Eksik yemek ekle\" ile ekleyebilirsin.","Tabağı yukarıdan çekmek porsiyon tahminini iyileştirir."];
+let tipT=null;
+function startTips(){clearInterval(tipT);const t0=Date.now();let i=0;tipT=setInterval(()=>{const el=$("#tip");if(!el||!photo||photo.state!=="busy"){clearInterval(tipT);return}i=(i+1)%TIPS.length;const sec=Math.round((Date.now()-t0)/1000);el.textContent=TIPS[i];const st=$("#stg");if(st&&photo.pct==null)st.textContent=(photo.stage||"Analiz ediliyor")+" · "+sec+" sn"},3000)}
+function setP(o){if(!photo)return;if(o.state==="busy"&&photo.state!=="busy")setTimeout(startTips,0);Object.assign(photo,o);
  if(photo.state==="busy"&&$("#stg")){$("#stg").textContent=photo.stage||"";$("#pane .pct").textContent=photo.pct!=null?"%"+photo.pct:"";$("#pane .prog i").style.width=(photo.pct!=null?photo.pct:35)+"%";return}
  render()}
 const mk=(n,g,kcal,p,c,f,man)=>({n,g,kcal,p:p||0,c:c||0,f:f||0,man:!!man,base:{g,kcal,p:p||0,c:c||0,f:f||0}});
